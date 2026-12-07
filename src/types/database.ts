@@ -39,6 +39,15 @@ export interface ExerciseRow {
   created_at: Timestamp;
 }
 
+export interface ExerciseMuscleTargetRow {
+  id: UUID;
+  exercise_id: UUID;
+  muscle_group_id: UUID;
+  muscle_subdivision_id: UUID | null;
+  owner_id: UUID;
+  created_at: Timestamp;
+}
+
 export interface PlannedWorkoutRow {
   id: UUID;
   user_id: UUID;
@@ -170,6 +179,7 @@ export interface DatabaseRows {
   muscle_groups: MuscleGroupRow;
   muscle_subdivisions: MuscleSubdivisionRow;
   exercises: ExerciseRow;
+  exercise_muscle_targets: ExerciseMuscleTargetRow;
   planned_workouts: PlannedWorkoutRow;
   planned_exercises: PlannedExerciseRow;
   planned_set_targets: PlannedSetTargetRow;

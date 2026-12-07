@@ -35,6 +35,8 @@ export function ProgressScreen() {
   const { accountId, status } = useAuth();
   const [period, setPeriod] = useState<ProgressPeriod>('week');
   const [offset, setOffset] = useState(0);
+  const [showAllBests, setShowAllBests] = useState(false);
+  const [showAllSessions, setShowAllSessions] = useState(false);
   const [result, setResult] = useState<ProgressLoad | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +75,30 @@ export function ProgressScreen() {
     }, [accountId, status, range.cacheKey]),
   );
   const data = result?.summary;
-  const visibleBests = data?.bests.slice(0, period === 'week' ? 3 : 5) ?? [];
+  const bestLimit = period === 'week' ? 3 : 5;
+  const visibleBests =
+    data?.bests.slice(0, showAllBests ? undefined : bestLimit) ?? [];
+  const visibleSessions =
+    data?.recent.slice(0, showAllSessions ? undefined : 4) ?? [];
+  const resetOverview = () => {
+    setShowAllBests(false);
+    setShowAllSessions(false);
+  };
+  const currentPeriodButton =
+    period !== 'all' && offset !== 0 ? (
+      <Pressable
+        style={styles.currentPeriod}
+        onPress={() => {
+          setOffset(0);
+          resetOverview();
+        }}
+        accessibilityRole="button"
+      >
+        <Text style={styles.currentPeriodText}>
+          {period === 'week' ? 'This week' : 'This month'}
+        </Text>
+      </Pressable>
+    ) : null;
   return (
     <ScreenFrame
       eyebrow="YOUR PROGRESS"
@@ -88,6 +113,7 @@ export function ProgressScreen() {
             onPress={() => {
               setPeriod(item);
               setOffset(0);
+              resetOverview();
             }}
             accessibilityRole="button"
             accessibilityState={{ selected: period === item }}
@@ -102,21 +128,33 @@ export function ProgressScreen() {
             </Text>
           </Pressable>
         ))}
+        {desktop && currentPeriodButton ? (
+          <View style={styles.currentPeriodDesktop}>{currentPeriodButton}</View>
+        ) : null}
       </View>
       <View style={styles.weekRow}>
         <Pressable
           style={styles.arrow}
-          onPress={() => setOffset((value) => value - 1)}
+          onPress={() => {
+            setOffset((value) => value - 1);
+            resetOverview();
+          }}
           disabled={period === 'all'}
           accessibilityRole="button"
           accessibilityLabel={'Previous ' + period}
         >
           <ChevronLeft color={colors.textPrimary} />
         </Pressable>
-        <Text style={styles.weekTitle}>{range.label}</Text>
+        <View style={styles.periodCenter}>
+          <Text style={styles.weekTitle}>{range.label}</Text>
+          {!desktop ? currentPeriodButton : null}
+        </View>
         <Pressable
           style={styles.arrow}
-          onPress={() => setOffset((value) => value + 1)}
+          onPress={() => {
+            setOffset((value) => value + 1);
+            resetOverview();
+          }}
           disabled={period === 'all'}
           accessibilityRole="button"
           accessibilityLabel={'Next ' + period}
@@ -156,7 +194,9 @@ export function ProgressScreen() {
         <View style={desktop && styles.desktopListColumn}>
           <View style={styles.sectionHeading}>
             <Trophy color={colors.accent} size={24} />
-            <Text style={styles.sectionTitle}>Personal Records</Text>
+            <Text style={styles.sectionTitle}>
+              {period === 'all' ? 'Best lifts' : 'New records'}
+            </Text>
           </View>
           {visibleBests.length ? (
             visibleBests.map((best) => (
@@ -187,15 +227,32 @@ export function ProgressScreen() {
           ) : (
             <Text style={styles.empty}>
               {period === 'all'
-                ? 'No personal records logged yet.'
+                ? 'No best lifts logged yet.'
                 : 'No new weight records in this period.'}
             </Text>
           )}
+          {data && data.bests.length > bestLimit ? (
+            <Pressable
+              style={styles.moreButton}
+              onPress={() => setShowAllBests((value) => !value)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.moreText}>
+                {showAllBests
+                  ? 'Show fewer records'
+                  : period === 'all'
+                    ? 'View all best lifts'
+                    : 'View all new records'}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
         <View style={desktop && styles.desktopListColumn}>
-          <Text style={styles.sectionTitle}>Sessions</Text>
-          {data?.recent.length ? (
-            data.recent.map((item) => (
+          <Text style={[styles.sectionTitle, styles.sessionsHeading]}>
+            Recent sessions
+          </Text>
+          {visibleSessions.length ? (
+            visibleSessions.map((item) => (
               <Pressable
                 key={item.session.id}
                 style={styles.sessionRow}
@@ -229,6 +286,17 @@ export function ProgressScreen() {
               No finished sessions in this period.
             </Text>
           )}
+          {data && data.recent.length > 4 ? (
+            <Pressable
+              style={styles.moreButton}
+              onPress={() => setShowAllSessions((value) => !value)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.moreText}>
+                {showAllSessions ? 'Show fewer sessions' : 'View all sessions'}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </ScreenFrame>
@@ -262,6 +330,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    marginBottom: spacing.md,
   },
   bestValue: { color: colors.accent, fontFamily: typography.family.semibold },
   weekRow: {
@@ -269,6 +338,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.xl,
+  },
+  currentPeriodDesktop: { marginLeft: 'auto' },
+  periodCenter: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  currentPeriod: {
+    minHeight: sizing.touchTarget,
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    justifyContent: 'center',
+  },
+  currentPeriodText: {
+    color: colors.accent,
+    fontFamily: typography.family.semibold,
   },
   arrow: {
     width: sizing.touchTarget,
@@ -319,7 +407,17 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,
     fontSize: 22,
-    marginBottom: spacing.md,
+  },
+  sessionsHeading: { marginBottom: spacing.md },
+  moreButton: {
+    alignSelf: 'flex-start',
+    minHeight: sizing.touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  moreText: {
+    color: colors.accent,
+    fontFamily: typography.family.semibold,
   },
   sessionRow: {
     flexDirection: 'row',

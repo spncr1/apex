@@ -1,0 +1,20 @@
+APEX realistic anatomy artwork
+
+The front and back base images, shaded highlight images and SVG region paths were
+rendered and traced from public/anatomy.glb in:
+https://github.com/tiralonghipol/free-muscles
+
+That model is derived from Z-Anatomy:
+https://www.z-anatomy.com/
+https://github.com/LluisV/Z-Anatomy-Sample
+Z-Anatomy is based on BodyParts3D, copyright The Database Center for Life Science.
+
+The derived APEX artwork is licensed CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: rendered the model from fixed front/back cameras with APEX navy
+and gold materials. Interactive masks were traced from model regions with the
+full figure present so other visible anatomy occludes hidden surfaces. For the
+front abdominal view, the rectus mask was rendered with overlying oblique
+layers hidden. These changes are adaptations of the source model; the original
+model file is not distributed with APEX.

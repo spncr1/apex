@@ -1,7 +1,11 @@
 import * as Crypto from 'expo-crypto';
 
 import type { PlanDetail } from '../../services/planningRepository';
-import type { LoggedSetRow, SessionSnapshot } from '../../types/database';
+import type {
+  ExerciseRow,
+  LoggedSetRow,
+  SessionSnapshot,
+} from '../../types/database';
 
 export function startSnapshot(
   accountId: string,
@@ -199,6 +203,116 @@ export function removeLastSet(
     ...snapshot,
     sets: snapshot.sets.filter((set) => set.id !== lastSet.id),
     session: { ...snapshot.session, updated_at: now },
+  };
+}
+
+export function addSessionExercise(
+  snapshot: SessionSnapshot,
+  exercise: ExerciseRow,
+  now: string,
+): SessionSnapshot {
+  if (snapshot.exercises.some((item) => item.exercise_id === exercise.id))
+    throw new Error('This exercise is already in the session.');
+  if (exercise.owner_id !== snapshot.session.user_id)
+    throw new Error('Choose an exercise from your library.');
+  const sessionExerciseId = Crypto.randomUUID();
+  return {
+    ...snapshot,
+    exercises: [
+      ...snapshot.exercises,
+      {
+        id: sessionExerciseId,
+        user_id: snapshot.session.user_id,
+        session_id: snapshot.session.id,
+        exercise_id: exercise.id,
+        name_snapshot: exercise.name,
+      },
+    ],
+    sets: [
+      ...snapshot.sets,
+      {
+        id: Crypto.randomUUID(),
+        user_id: snapshot.session.user_id,
+        session_exercise_id: sessionExerciseId,
+        set_number: 1,
+        set_type: 'working',
+        target_reps: null,
+        target_weight_kg: null,
+        actual_reps: null,
+        actual_weight_kg: null,
+        notes: null,
+      },
+    ],
+    session: { ...snapshot.session, updated_at: now },
+  };
+}
+
+export function removeSessionExercise(
+  snapshot: SessionSnapshot,
+  sessionExerciseId: string,
+  now: string,
+): SessionSnapshot {
+  if (!snapshot.exercises.some((item) => item.id === sessionExerciseId))
+    throw new Error('Exercise not found.');
+  if (
+    snapshot.sets.some(
+      (set) =>
+        set.session_exercise_id === sessionExerciseId &&
+        (set.actual_reps !== null ||
+          set.actual_weight_kg !== null ||
+          !!set.notes),
+    )
+  )
+    throw new Error('This exercise has logged data. Keep it in the session.');
+  if (snapshot.exercises.length === 1)
+    throw new Error('Keep at least one exercise in the session.');
+  return {
+    ...snapshot,
+    exercises: snapshot.exercises.filter(
+      (item) => item.id !== sessionExerciseId,
+    ),
+    sets: snapshot.sets.filter(
+      (set) => set.session_exercise_id !== sessionExerciseId,
+    ),
+    session: { ...snapshot.session, updated_at: now },
+  };
+}
+
+export function replaceSessionExercise(
+  snapshot: SessionSnapshot,
+  sessionExerciseId: string,
+  replacement: ExerciseRow,
+  now: string,
+): SessionSnapshot {
+  const original = snapshot.exercises.find(
+    (item) => item.id === sessionExerciseId,
+  );
+  if (!original) throw new Error('Exercise not found.');
+  const hasLoggedData = snapshot.sets.some(
+    (set) =>
+      set.session_exercise_id === sessionExerciseId &&
+      (set.actual_reps !== null ||
+        set.actual_weight_kg !== null ||
+        !!set.notes),
+  );
+  const base = hasLoggedData
+    ? snapshot
+    : removeSessionExerciseForReplacement(snapshot, sessionExerciseId);
+  return addSessionExercise(base, replacement, now);
+}
+
+function removeSessionExerciseForReplacement(
+  snapshot: SessionSnapshot,
+  sessionExerciseId: string,
+): SessionSnapshot {
+  return {
+    ...snapshot,
+    exercises: snapshot.exercises.filter(
+      (item) => item.id !== sessionExerciseId,
+    ),
+    sets: snapshot.sets.filter(
+      (set) => set.session_exercise_id !== sessionExerciseId,
+    ),
   };
 }
 

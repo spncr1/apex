@@ -175,16 +175,15 @@ export function summarizeProgress(
         completedExerciseIds.add(set.session_exercise_id);
     }
     totalExercises += completedExerciseIds.size;
-    if (recent.length < 10)
-      recent.push({
-        session,
-        name: planNames[session.planned_workout_id]?.name ?? 'Workout',
-        plannedDate:
-          planNames[session.planned_workout_id]?.date ??
-          session.started_at.slice(0, 10),
-        setCount: sessionSetCount,
-        activeMinutes: Math.round(durationMs / 60000),
-      });
+    recent.push({
+      session,
+      name: planNames[session.planned_workout_id]?.name ?? 'Workout',
+      plannedDate:
+        planNames[session.planned_workout_id]?.date ??
+        session.started_at.slice(0, 10),
+      setCount: sessionSetCount,
+      activeMinutes: Math.round(durationMs / 60000),
+    });
   }
   return {
     completedCount: performed.filter(

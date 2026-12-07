@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Clock3,
   Minus,
+  X,
   Pause,
   Play,
   Plus,
@@ -12,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -31,7 +33,7 @@ import {
 } from '../../services/sessionRepository';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
-import type { SessionSnapshot } from '../../types/database';
+import type { ExerciseRow, SessionSnapshot } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
 import { formatDay } from '../home/dates';
 import {
@@ -42,6 +44,9 @@ import {
 import {
   activeMilliseconds,
   addSet,
+  addSessionExercise,
+  removeSessionExercise,
+  replaceSessionExercise,
   removeLastSet,
   saveEditedSnapshot,
   finishSnapshot,
@@ -95,6 +100,11 @@ export function SessionScreen() {
   const [comments, setCommentsDraft] = useState('');
   const commentsRef = useRef('');
   const [editing, setEditing] = useState(false);
+  const [exercisePicker, setExercisePicker] = useState<{
+    kind: 'add' | 'replace';
+    sourceId?: string;
+  } | null>(null);
+  const [exerciseSearch, setExerciseSearch] = useState('');
   const [editBase, setEditBase] = useState<SessionSnapshot | null>(null);
   const busyRef = useRef(false);
   const draftKey = `session-draft:${id}`;
@@ -172,6 +182,12 @@ export function SessionScreen() {
       0,
     ) ??
     0;
+  const availableExercises = (loaded?.catalog ?? []).filter(
+    (exercise) =>
+      exercise.owner_id === accountId &&
+      !snapshot?.exercises.some((item) => item.exercise_id === exercise.id) &&
+      exercise.name.toLowerCase().includes(exerciseSearch.trim().toLowerCase()),
+  );
 
   async function persist(next: SessionSnapshot, keepCurrentEdit = false) {
     if (!accountId) return;
@@ -452,6 +468,125 @@ export function SessionScreen() {
     rememberDraft(nextDrafts, commentsRef.current);
   }
 
+  function keepRelevantDrafts(next: SessionSnapshot) {
+    const ids = new Set(next.sets.map((set) => set.id));
+    const retained = Object.fromEntries(
+      Object.entries(draftsRef.current).filter(([setId]) => ids.has(setId)),
+    );
+    draftsRef.current = retained;
+    setDrafts(retained);
+    rememberDraft(retained, commentsRef.current, next);
+  }
+
+  async function confirmExerciseRemoval(name: string): Promise<boolean> {
+    const prompt = `Remove ${name} from this session? Its unlogged set targets will be removed. Your exercise library and previous workouts will stay unchanged.`;
+    if (Platform.OS === 'web') return window.confirm(prompt);
+    return new Promise<boolean>((resolve) =>
+      Alert.alert('Remove exercise?', prompt, [
+        { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => resolve(true),
+        },
+      ]),
+    );
+  }
+
+  async function removeExerciseFromSession(sessionExerciseId: string) {
+    if (!snapshot || !editable || busyRef.current) return;
+    let next: SessionSnapshot;
+    try {
+      const base = foldDrafts(snapshot, sessionExerciseId);
+      next = removeSessionExercise(base, sessionExerciseId, stamp());
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'Could not remove exercise.',
+      );
+      return;
+    }
+    const name =
+      snapshot.exercises.find((item) => item.id === sessionExerciseId)
+        ?.name_snapshot ?? 'exercise';
+    if (!(await confirmExerciseRemoval(name))) return;
+    let syncState: 'clean' | 'pending' | null = null;
+    if (editing) {
+      setEditBase(next);
+    } else {
+      syncState = (await act(() => next, false, true)) || null;
+      if (!syncState) return;
+    }
+    keepRelevantDrafts(next);
+    setSaveNotice(null);
+    setMessage(
+      editing
+        ? 'Exercise removed. Save Changes to keep it.'
+        : syncState === 'clean'
+          ? 'Exercise removed and synced.'
+          : 'Exercise removed on this device. Sync pending.',
+    );
+  }
+
+  function closeExercisePicker() {
+    setExercisePicker(null);
+    setExerciseSearch('');
+  }
+
+  async function chooseSessionExercise(exercise: ExerciseRow) {
+    if (!snapshot || !editable || !exercisePicker || busyRef.current) return;
+    let next: SessionSnapshot;
+    let retainedLoggedExercise = false;
+    try {
+      if (exercisePicker.kind === 'replace' && exercisePicker.sourceId) {
+        const base = foldDrafts(snapshot, exercisePicker.sourceId);
+        retainedLoggedExercise = base.sets.some(
+          (set) =>
+            set.session_exercise_id === exercisePicker.sourceId &&
+            (set.actual_reps !== null ||
+              set.actual_weight_kg !== null ||
+              !!set.notes),
+        );
+        next = replaceSessionExercise(
+          base,
+          exercisePicker.sourceId,
+          exercise,
+          stamp(),
+        );
+      } else {
+        next = addSessionExercise(snapshot, exercise, stamp());
+      }
+    } catch (error) {
+      setMessage(
+        error instanceof Error ? error.message : 'Could not change exercise.',
+      );
+      closeExercisePicker();
+      return;
+    }
+    let syncState: 'clean' | 'pending' | null = null;
+    if (editing) {
+      setEditBase(next);
+    } else {
+      syncState = (await act(() => next, false, true)) || null;
+      if (!syncState) {
+        closeExercisePicker();
+        return;
+      }
+    }
+    keepRelevantDrafts(next);
+    closeExercisePicker();
+    setSaveNotice(null);
+    const result = editing
+      ? 'Save Changes to keep it.'
+      : syncState === 'clean'
+        ? 'Saved and synced.'
+        : 'Saved on this device. Sync pending.';
+    setMessage(
+      retainedLoggedExercise
+        ? `Kept the logged sets under the original exercise and added ${exercise.name}. ${result}`
+        : `Exercise updated in this session. ${result}`,
+    );
+  }
+
   function leaveSession() {
     if (router.canGoBack()) {
       router.back();
@@ -618,6 +753,23 @@ export function SessionScreen() {
                   />
                   <Text style={styles.count}>{comments.length} / 500</Text>
                 </View>
+                {editable ? (
+                  <View style={styles.exerciseListHeader}>
+                    <Text style={styles.sectionTitle}>Exercises</Text>
+                    <Pressable
+                      style={styles.exerciseAction}
+                      disabled={busy}
+                      onPress={() => setExercisePicker({ kind: 'add' })}
+                      accessibilityRole="button"
+                      accessibilityLabel="Add exercise to session"
+                    >
+                      <Plus size={18} color={colors.accent} />
+                      <Text style={styles.exerciseActionText}>
+                        Add exercise
+                      </Text>
+                    </Pressable>
+                  </View>
+                ) : null}
                 {snapshot.exercises.map((exercise, index) => (
                   <View key={exercise.id} style={styles.exercise}>
                     <Text style={styles.eyebrow}>EXERCISE #{index + 1}</Text>
@@ -644,6 +796,39 @@ export function SessionScreen() {
                         </Text>
                       )}
                     </Pressable>
+                    {editable ? (
+                      <View style={styles.exerciseActions}>
+                        <Pressable
+                          style={styles.exerciseAction}
+                          disabled={busy}
+                          onPress={() =>
+                            setExercisePicker({
+                              kind: 'replace',
+                              sourceId: exercise.id,
+                            })
+                          }
+                          accessibilityRole="button"
+                          accessibilityLabel={`Replace ${exercise.name_snapshot}`}
+                        >
+                          <Text style={styles.exerciseActionText}>
+                            Replace exercise
+                          </Text>
+                        </Pressable>
+                        <Pressable
+                          style={styles.exerciseAction}
+                          disabled={busy}
+                          onPress={() =>
+                            void removeExerciseFromSession(exercise.id)
+                          }
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${exercise.name_snapshot} from session`}
+                        >
+                          <Text style={styles.exerciseRemoveText}>
+                            Remove from session
+                          </Text>
+                        </Pressable>
+                      </View>
+                    ) : null}
                     <View style={styles.tableHead}>
                       <Text style={styles.setCol}>Set</Text>
                       <Text style={[styles.numericHeading, styles.repsCol]}>
@@ -828,6 +1013,61 @@ export function SessionScreen() {
           </ScrollView>
         </>
       )}
+      <Modal
+        visible={exercisePicker !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={closeExercisePicker}
+      >
+        <View style={styles.pickerBackdrop}>
+          <View style={styles.pickerCard}>
+            <View style={styles.pickerHeader}>
+              <Text style={styles.sectionTitle}>
+                {exercisePicker?.kind === 'replace'
+                  ? 'Replace exercise'
+                  : 'Add exercise'}
+              </Text>
+              <Pressable
+                style={styles.pickerClose}
+                onPress={closeExercisePicker}
+                accessibilityRole="button"
+                accessibilityLabel="Close exercise picker"
+              >
+                <X color={colors.textPrimary} />
+              </Pressable>
+            </View>
+            <TextInput
+              value={exerciseSearch}
+              onChangeText={setExerciseSearch}
+              style={styles.pickerSearch}
+              placeholder="Search your exercises"
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel="Search exercises"
+            />
+            <Text style={styles.pickerHint}>
+              Logged sets stay with their original exercise.
+            </Text>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {availableExercises.map((exercise) => (
+                <Pressable
+                  key={exercise.id}
+                  style={styles.pickerRow}
+                  disabled={busy}
+                  onPress={() => void chooseSessionExercise(exercise)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Choose ${exercise.name}`}
+                >
+                  <Text style={styles.pickerRowText}>{exercise.name}</Text>
+                  <Plus size={18} color={colors.accent} />
+                </Pressable>
+              ))}
+              {!availableExercises.length ? (
+                <Text style={styles.pickerHint}>No exercises available.</Text>
+              ) : null}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -959,6 +1199,90 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.regular,
   },
   count: { color: colors.textMuted, textAlign: 'right', marginTop: spacing.xs },
+  exerciseListHeader: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginTop: spacing.xl,
+  },
+  exerciseActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  exerciseAction: {
+    minHeight: sizing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  exerciseActionText: {
+    color: colors.accent,
+    fontFamily: typography.family.semibold,
+  },
+  exerciseRemoveText: {
+    color: colors.danger,
+    fontFamily: typography.family.semibold,
+  },
+  pickerBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: colors.modalBackdrop,
+  },
+  pickerCard: {
+    maxHeight: '75%',
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radii.lg,
+    borderTopRightRadius: radii.lg,
+    padding: spacing.lg,
+  },
+  pickerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  pickerClose: {
+    width: sizing.touchTarget,
+    height: sizing.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickerSearch: {
+    minHeight: sizing.touchTarget,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.md,
+    color: colors.textPrimary,
+    paddingHorizontal: spacing.md,
+    marginVertical: spacing.md,
+  },
+  pickerHint: {
+    color: colors.textMuted,
+    fontFamily: typography.family.regular,
+    marginBottom: spacing.sm,
+  },
+  pickerRow: {
+    minHeight: sizing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    paddingVertical: spacing.sm,
+  },
+  pickerRowText: {
+    color: colors.textPrimary,
+    fontFamily: typography.family.semibold,
+    flexShrink: 1,
+  },
   exercise: {
     borderTopWidth: 1,
     borderTopColor: colors.border,

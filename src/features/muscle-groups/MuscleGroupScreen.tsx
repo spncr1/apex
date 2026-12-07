@@ -35,33 +35,39 @@ import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type {
   ExerciseRow,
+  ExerciseMuscleTargetRow,
   MuscleGroupRow,
   MuscleSubdivisionRow,
 } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
-import { AnatomyFigure, anatomyRegionFor } from '../exercises/AnatomyFigure';
+import { AnatomyFigure, anatomyDisplayName } from '../exercises/AnatomyFigure';
+import {
+  anatomyGroupName,
+  anatomyRegionName,
+  anatomyTargetsFor,
+  anatomyVisibleSubdivisions,
+} from '../exercises/anatomyCatalogMapping';
+
+type AdditionalTarget = {
+  muscle_group_id: string;
+  muscle_subdivision_id: string | null;
+};
+
+function sameTarget(a: AdditionalTarget, b: AdditionalTarget) {
+  return (
+    a.muscle_group_id === b.muscle_group_id &&
+    a.muscle_subdivision_id === b.muscle_subdivision_id
+  );
+}
 
 type GroupData = {
   group: MuscleGroupRow;
   subdivisions: MuscleSubdivisionRow[];
   exercises: ExerciseRow[];
+  targets?: ExerciseMuscleTargetRow[];
+  previewTargets?: Record<string, string[]>;
   notes: string;
 };
-
-function regionSubdivision(
-  slug: string,
-  subdivisions: MuscleSubdivisionRow[],
-): string | null {
-  const match =
-    slug === 'abs'
-      ? subdivisions.find((item) => item.name.toLowerCase().includes('rectus'))
-      : slug === 'obliques'
-        ? subdivisions.find((item) =>
-            item.name.toLowerCase().includes('oblique'),
-          )
-        : null;
-  return match?.id ?? null;
-}
 
 export function MuscleGroupScreen({
   groupId,
@@ -73,12 +79,23 @@ export function MuscleGroupScreen({
   const { accountId, status } = useAuth();
   const [data, setData] = useState<GroupData | null>(null);
   const [groupOptions, setGroupOptions] = useState<MuscleGroupRow[]>([]);
+  const [allSubdivisions, setAllSubdivisions] = useState<
+    MuscleSubdivisionRow[]
+  >([]);
+  const [additionalTargets, setAdditionalTargets] = useState<
+    AdditionalTarget[]
+  >([]);
+  const [secondaryGroupId, setSecondaryGroupId] = useState<string | null>(null);
+  const [targetsReady, setTargetsReady] = useState(true);
+  const [targetsAvailable, setTargetsAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSubdivision, setSelectedSubdivision] = useState<string | null>(
     null,
   );
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [hoveredSubdivision, setHoveredSubdivision] = useState<string | null>(
+    null,
+  );
   const [search, setSearch] = useState('');
   const [editingNotes, setEditingNotes] = useState(false);
   const [notesDraft, setNotesDraft] = useState('');
@@ -95,6 +112,7 @@ export function MuscleGroupScreen({
   >([]);
   const [classificationReady, setClassificationReady] = useState(true);
   const subdivisionRequest = useRef(0);
+  const targetsRequest = useRef(0);
   const [exerciseSubdivision, setExerciseSubdivision] = useState<string | null>(
     null,
   );
@@ -121,17 +139,16 @@ export function MuscleGroupScreen({
           subdivisionsResult,
           exercisesResult,
           noteResult,
+          allSubdivisionsResult,
+          targetsResult,
+          allOwnerExercisesResult,
         ] = await Promise.all([
           supabase
             .from('muscle_groups')
             .select('*')
             .eq('id', groupId)
             .maybeSingle(),
-          supabase
-            .from('muscle_groups')
-            .select('*')
-            .eq('owner_id', accountId)
-            .order('name'),
+          supabase.from('muscle_groups').select('*').order('name'),
           supabase
             .from('muscle_subdivisions')
             .select('*')
@@ -148,25 +165,102 @@ export function MuscleGroupScreen({
             .eq('user_id', accountId)
             .eq('muscle_group_id', groupId)
             .maybeSingle(),
+          supabase.from('muscle_subdivisions').select('*').order('name'),
+          supabase
+            .from('exercise_muscle_targets')
+            .select('*')
+            .eq('muscle_group_id', groupId),
+          supabase.from('exercises').select('*').eq('owner_id', accountId),
         ]);
         const queryError =
           groupResult.error ??
           groupsResult.error ??
           subdivisionsResult.error ??
           exercisesResult.error ??
-          noteResult.error;
+          noteResult.error ??
+          allSubdivisionsResult.error ??
+          (targetsResult.error?.code === '42P01' ||
+          targetsResult.error?.code === 'PGRST205'
+            ? null
+            : targetsResult.error);
         if (queryError) throw queryError;
         if (!groupResult.data) throw new Error('Muscle group not found.');
+        if (active) setTargetsAvailable(!targetsResult.error);
+        const targets = (targetsResult.data ?? []) as ExerciseMuscleTargetRow[];
+        const extraIds = [
+          ...new Set(targets.map((target) => target.exercise_id)),
+        ].filter(
+          (id) =>
+            !(exercisesResult.data ?? []).some(
+              (exercise) => exercise.id === id,
+            ),
+        );
+        let extraExercises: ExerciseRow[] = [];
+        if (extraIds.length) {
+          const extraResult = await supabase
+            .from('exercises')
+            .select('*')
+            .in('id', extraIds);
+          if (extraResult.error) throw extraResult.error;
+          extraExercises = (extraResult.data ?? []) as ExerciseRow[];
+        }
+        const group = groupResult.data as MuscleGroupRow;
+        const groupName = anatomyGroupName(group.name);
+        const ownerExercises = (allOwnerExercisesResult.data ??
+          []) as ExerciseRow[];
+        const nameCounts = new Map<string, number>();
+        for (const exercise of ownerExercises) {
+          const name = exercise.name.trim().toLowerCase();
+          nameCounts.set(name, (nameCounts.get(name) ?? 0) + 1);
+        }
+        const previewTargets: Record<string, string[]> = {};
+        const savedSubdivisions = (subdivisionsResult.data ??
+          []) as MuscleSubdivisionRow[];
+        const missingAnatomyLabels =
+          anatomyVisibleSubdivisions(group, savedSubdivisions).length >
+          savedSubdivisions.length;
+        if (
+          groupName &&
+          (!targets.length || missingAnatomyLabels) &&
+          !allOwnerExercisesResult.error
+        ) {
+          for (const exercise of ownerExercises) {
+            if (nameCounts.get(exercise.name.trim().toLowerCase()) !== 1)
+              continue;
+            const regions = anatomyTargetsFor(exercise.name)
+              .filter(([targetGroup]) => targetGroup === groupName)
+              .map(([, region]) => region);
+            if (regions.length) previewTargets[exercise.id] = regions;
+          }
+        }
+        const primaryExercises = (exercisesResult.data ?? []) as ExerciseRow[];
+        const seenIds = new Set(
+          [...primaryExercises, ...extraExercises].map(
+            (exercise) => exercise.id,
+          ),
+        );
+        const previewExercises = ownerExercises.filter(
+          (exercise) =>
+            previewTargets[exercise.id] && !seenIds.has(exercise.id),
+        );
         const next: GroupData = {
-          group: groupResult.data as MuscleGroupRow,
-          subdivisions: (subdivisionsResult.data ??
-            []) as MuscleSubdivisionRow[],
-          exercises: (exercisesResult.data ?? []) as ExerciseRow[],
+          group,
+          subdivisions: savedSubdivisions,
+          exercises: [
+            ...primaryExercises,
+            ...extraExercises,
+            ...previewExercises,
+          ].sort((a, b) => a.name.localeCompare(b.name)),
+          targets,
+          previewTargets,
           notes: noteResult.data?.notes ?? '',
         };
         if (active) {
           setData(next);
           setGroupOptions((groupsResult.data ?? []) as MuscleGroupRow[]);
+          setAllSubdivisions(
+            (allSubdivisionsResult.data ?? []) as MuscleSubdivisionRow[],
+          );
           setNotesDraft(next.notes);
         }
         await saveCachedRead(accountId, `group:${groupId}`, next).catch(() => {
@@ -225,6 +319,7 @@ export function MuscleGroupScreen({
 
   function closeExerciseModal() {
     subdivisionRequest.current += 1;
+    targetsRequest.current += 1;
     setAddingExercise(false);
     setEditingExercise(null);
     setExerciseName('');
@@ -232,18 +327,61 @@ export function MuscleGroupScreen({
     setExerciseSubdivision(null);
     setEditSubdivisions([]);
     setClassificationReady(true);
+    setAdditionalTargets([]);
+    setSecondaryGroupId(null);
+    setTargetsReady(true);
     setError(null);
   }
 
   function openExerciseEditor(exercise: ExerciseRow) {
     subdivisionRequest.current += 1;
+    const targetRequestId = ++targetsRequest.current;
     setEditingExercise(exercise);
     setExerciseName(exercise.name);
     setExerciseGroupId(exercise.muscle_group_id);
     setExerciseSubdivision(exercise.muscle_subdivision_id);
-    setEditSubdivisions(data?.subdivisions ?? []);
+    setEditSubdivisions(
+      exercise.muscle_group_id === data?.group.id
+        ? data.subdivisions
+        : allSubdivisions.filter(
+            (item) => item.muscle_group_id === exercise.muscle_group_id,
+          ),
+    );
     setClassificationReady(true);
+    setAdditionalTargets([]);
+    setSecondaryGroupId(null);
+    setTargetsReady(false);
     setError(null);
+    if (!supabase) {
+      setTargetsReady(true);
+      return;
+    }
+    void supabase
+      .from('exercise_muscle_targets')
+      .select('*')
+      .eq('exercise_id', exercise.id)
+      .then((result) => {
+        if (targetsRequest.current !== targetRequestId) return;
+        if (result.error) {
+          if (
+            result.error.code === '42P01' ||
+            result.error.code === 'PGRST205'
+          ) {
+            setTargetsAvailable(false);
+          } else {
+            setError('Could not load additional muscle targets.');
+          }
+        } else {
+          setTargetsAvailable(true);
+          setAdditionalTargets(
+            (result.data ?? []).map((item) => ({
+              muscle_group_id: item.muscle_group_id,
+              muscle_subdivision_id: item.muscle_subdivision_id,
+            })),
+          );
+        }
+        setTargetsReady(true);
+      });
   }
 
   async function chooseExerciseGroup(nextGroupId: string) {
@@ -281,6 +419,67 @@ export function MuscleGroupScreen({
     setClassificationReady(true);
   }
 
+  function toggleAdditionalTarget(target: AdditionalTarget) {
+    setAdditionalTargets((current) =>
+      current.some((item) => sameTarget(item, target))
+        ? current.filter((item) => !sameTarget(item, target))
+        : [...current, target],
+    );
+  }
+
+  async function syncAdditionalTargets(exercise: ExerciseRow) {
+    if (!supabase || !accountId || !targetsAvailable) {
+      if (additionalTargets.length)
+        throw new Error(
+          'Additional muscle targets require the local database migration.',
+        );
+      return [] as ExerciseMuscleTargetRow[];
+    }
+    const currentResult = await supabase
+      .from('exercise_muscle_targets')
+      .select('*')
+      .eq('exercise_id', exercise.id);
+    if (currentResult.error) throw currentResult.error;
+    const current = (currentResult.data ?? []) as ExerciseMuscleTargetRow[];
+    const desired = additionalTargets.filter(
+      (target) =>
+        target.muscle_group_id !== exercise.muscle_group_id ||
+        target.muscle_subdivision_id !== exercise.muscle_subdivision_id,
+    );
+    const missing = desired.filter(
+      (target) => !current.some((item) => sameTarget(item, target)),
+    );
+    if (missing.length) {
+      const added = await supabase.from('exercise_muscle_targets').insert(
+        missing.map((target) => ({
+          ...target,
+          exercise_id: exercise.id,
+          owner_id: accountId,
+        })),
+      );
+      if (added.error) throw added.error;
+    }
+    const obsolete = current.filter(
+      (item) => !desired.some((target) => sameTarget(item, target)),
+    );
+    if (obsolete.length) {
+      const removed = await supabase
+        .from('exercise_muscle_targets')
+        .delete()
+        .in(
+          'id',
+          obsolete.map((item) => item.id),
+        );
+      if (removed.error) throw removed.error;
+    }
+    const refreshed = await supabase
+      .from('exercise_muscle_targets')
+      .select('*')
+      .eq('muscle_group_id', data?.group.id ?? '');
+    if (refreshed.error) throw refreshed.error;
+    return (refreshed.data ?? []) as ExerciseMuscleTargetRow[];
+  }
+
   async function saveExercise() {
     if (
       !accountId ||
@@ -288,7 +487,8 @@ export function MuscleGroupScreen({
       !supabase ||
       !exerciseName.trim() ||
       saving ||
-      (editingExercise && (!exerciseGroupId || !classificationReady))
+      (editingExercise && (!exerciseGroupId || !classificationReady)) ||
+      !targetsReady
     )
       return;
     setSaving(true);
@@ -319,11 +519,16 @@ export function MuscleGroupScreen({
       const { data: saved, error: saveError } = result;
       if (saveError) throw saveError;
       const exercise = saved as ExerciseRow;
+      const refreshedTargets = await syncAdditionalTargets(exercise);
       const next = {
         ...data,
+        targets: targetsAvailable ? refreshedTargets : data.targets,
         exercises: [
           ...data.exercises.filter((item) => item.id !== exercise.id),
-          ...(exercise.muscle_group_id === data.group.id ? [exercise] : []),
+          ...(exercise.muscle_group_id === data.group.id ||
+          refreshedTargets.some((item) => item.exercise_id === exercise.id)
+            ? [exercise]
+            : []),
         ].sort((a, b) => a.name.localeCompare(b.name)),
       };
       setData(next);
@@ -389,6 +594,8 @@ export function MuscleGroupScreen({
       setExerciseGroupId(null);
       setExerciseSubdivision(null);
       setEditSubdivisions([]);
+      setAdditionalTargets([]);
+      setSecondaryGroupId(null);
     } catch (issue) {
       setError(
         typeof issue === 'object' &&
@@ -533,34 +740,36 @@ export function MuscleGroupScreen({
     }
   }
 
-  function chooseRegion(slug: string | null) {
-    const subdivisionId =
-      slug && data ? regionSubdivision(slug, data.subdivisions) : null;
-    setSelectedSlug(subdivisionId ? slug : null);
-    setSelectedSubdivision(subdivisionId);
-  }
-
   const exerciseSubdivisions = editingExercise
     ? editSubdivisions
     : (data?.subdivisions ?? []);
   const query = search.trim().toLocaleLowerCase();
+  const visibleSubdivisions = data
+    ? anatomyVisibleSubdivisions(data.group, data.subdivisions)
+    : [];
+  const activeSubdivision = hoveredSubdivision ?? selectedSubdivision;
+  const activeRegion =
+    activeSubdivision && data
+      ? anatomyRegionName(
+          data.group.name,
+          visibleSubdivisions.find((item) => item.id === activeSubdivision)
+            ?.name ?? '',
+        )
+      : null;
   const exercises =
     data?.exercises.filter(
       (exercise) =>
-        (!selectedSubdivision ||
-          exercise.muscle_subdivision_id === selectedSubdivision) &&
+        (!activeSubdivision ||
+          exercise.muscle_subdivision_id === activeSubdivision ||
+          (activeRegion &&
+            data.previewTargets?.[exercise.id]?.includes(activeRegion)) ||
+          (data.targets ?? []).some(
+            (target) =>
+              target.exercise_id === exercise.id &&
+              target.muscle_subdivision_id === activeSubdivision,
+          )) &&
         (!query || exercise.name.toLocaleLowerCase().includes(query)),
     ) ?? [];
-  const interactiveSlugs =
-    data && anatomyRegionFor(data.group.name)?.key === 'abs'
-      ? data.subdivisions.flatMap((item) =>
-          item.name.toLowerCase().includes('rectus')
-            ? ['abs']
-            : item.name.toLowerCase().includes('oblique')
-              ? ['obliques']
-              : [],
-        )
-      : [];
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
@@ -598,9 +807,10 @@ export function MuscleGroupScreen({
           <>
             <AnatomyFigure
               groupName={data.group.name}
-              selectedSlug={selectedSlug}
-              interactiveSlugs={interactiveSlugs}
-              onSelectSlug={chooseRegion}
+              subdivisions={visibleSubdivisions}
+              selectedSubdivisionId={selectedSubdivision}
+              onSelectSubdivision={setSelectedSubdivision}
+              onHoverSubdivision={setHoveredSubdivision}
             />
             <View style={styles.notesCard}>
               <Text style={styles.sectionTitle}>Muscle Group Notes</Text>
@@ -651,7 +861,6 @@ export function MuscleGroupScreen({
                 ]}
                 onPress={() => {
                   setSelectedSubdivision(null);
-                  setSelectedSlug(null);
                 }}
                 accessibilityRole="button"
               >
@@ -673,7 +882,6 @@ export function MuscleGroupScreen({
                   ]}
                   onPress={() => {
                     setSelectedSubdivision(item.id);
-                    setSelectedSlug(null);
                   }}
                   accessibilityRole="button"
                 >
@@ -684,7 +892,7 @@ export function MuscleGroupScreen({
                         styles.filterTextActive,
                     ]}
                   >
-                    {item.name}
+                    {anatomyDisplayName(item.name)}
                   </Text>
                 </Pressable>
               ))}
@@ -702,10 +910,12 @@ export function MuscleGroupScreen({
             ) : null}
             <View style={styles.exerciseHeading}>
               <Text style={styles.sectionTitle}>
-                {selectedSubdivision
-                  ? data.subdivisions.find(
-                      (item) => item.id === selectedSubdivision,
-                    )?.name
+                {activeSubdivision
+                  ? anatomyDisplayName(
+                      visibleSubdivisions.find(
+                        (item) => item.id === activeSubdivision,
+                      )?.name ?? data.group.name,
+                    )
                   : data.group.name}{' '}
                 Exercises ({exercises.length})
               </Text>
@@ -883,11 +1093,109 @@ export function MuscleGroupScreen({
                             styles.filterTextActive,
                         ]}
                       >
-                        {item.name}
+                        {anatomyDisplayName(item.name)}
                       </Text>
                     </Pressable>
                   ))}
                 </View>
+              ) : null}
+              <Text style={styles.modalFieldLabel}>Also trains</Text>
+              <Text style={styles.captionText}>
+                Link this same exercise to every other muscle region it works.
+              </Text>
+              {!targetsAvailable ? (
+                <Text style={styles.notice}>
+                  Additional muscle links need the pending database migration.
+                </Text>
+              ) : null}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.groupPicker}
+              >
+                {groupOptions.map((group) => (
+                  <Pressable
+                    key={group.id}
+                    onPress={() => setSecondaryGroupId(group.id)}
+                    style={[
+                      styles.filter,
+                      secondaryGroupId === group.id && styles.filterActive,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityState={{
+                      selected: secondaryGroupId === group.id,
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.filterText,
+                        secondaryGroupId === group.id &&
+                          styles.filterTextActive,
+                      ]}
+                    >
+                      {group.name}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+              {secondaryGroupId ? (
+                <View style={styles.modalFilters}>
+                  {[
+                    { id: null, name: 'Whole group' },
+                    ...allSubdivisions.filter(
+                      (item) => item.muscle_group_id === secondaryGroupId,
+                    ),
+                  ].map((item) => {
+                    const target = {
+                      muscle_group_id: secondaryGroupId,
+                      muscle_subdivision_id: item.id,
+                    };
+                    const active = additionalTargets.some((entry) =>
+                      sameTarget(entry, target),
+                    );
+                    return (
+                      <Pressable
+                        key={item.id ?? 'whole'}
+                        onPress={() => toggleAdditionalTarget(target)}
+                        disabled={!targetsAvailable || !targetsReady}
+                        style={[styles.filter, active && styles.filterActive]}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: active }}
+                      >
+                        <Text
+                          style={[
+                            styles.filterText,
+                            active && styles.filterTextActive,
+                          ]}
+                        >
+                          {anatomyDisplayName(item.name)}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              ) : null}
+              {additionalTargets.length ? (
+                <Text style={styles.captionText}>
+                  Linked regions:{' '}
+                  {additionalTargets
+                    .map(
+                      (target) =>
+                        (groupOptions.find(
+                          (group) => group.id === target.muscle_group_id,
+                        )?.name ?? 'Muscle') +
+                        (target.muscle_subdivision_id
+                          ? ' / ' +
+                            anatomyDisplayName(
+                              allSubdivisions.find(
+                                (item) =>
+                                  item.id === target.muscle_subdivision_id,
+                              )?.name ?? 'Region',
+                            )
+                          : ''),
+                    )
+                    .join(', ')}
+                </Text>
               ) : null}
               {error ? <Text style={styles.error}>{error}</Text> : null}
               <Pressable
@@ -896,7 +1204,8 @@ export function MuscleGroupScreen({
                 disabled={
                   saving ||
                   !exerciseName.trim() ||
-                  (editingExercise && !classificationReady)
+                  (editingExercise && !classificationReady) ||
+                  !targetsReady
                 }
                 accessibilityRole="button"
               >
@@ -1187,6 +1496,13 @@ const styles = StyleSheet.create({
     height: sizing.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  captionText: {
+    color: colors.textMuted,
+    fontFamily: typography.family.regular,
+    fontSize: typography.size.label,
+    marginTop: spacing.xs,
+    marginBottom: spacing.sm,
   },
   modalFieldLabel: {
     color: colors.textMuted,

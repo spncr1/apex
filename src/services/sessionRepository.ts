@@ -11,6 +11,7 @@ import {
 } from '../features/sessions/sessionStore';
 import { syncPendingSessions } from '../features/sessions/sessionSync';
 import type {
+  ExerciseRow,
   LoggedSetRow,
   SessionExerciseRow,
   SessionIntervalRow,
@@ -21,6 +22,7 @@ import { supabase } from './supabase';
 
 export interface SessionLoad {
   plan: PlanDetail | null;
+  catalog: ExerciseRow[];
   snapshot: SessionSnapshot | null;
   syncState: 'clean' | 'pending' | 'conflict' | null;
   error: string | null;
@@ -63,9 +65,11 @@ export async function loadWorkoutSession(
   const planning = await loadPlanning(accountId, week, offline);
   const plan =
     planning.snapshot?.plans.find((item) => item.plan.id === planId) ?? null;
+  const catalog = planning.snapshot?.catalog ?? [];
   if (!offline && planning.snapshot && !plan) {
     return {
       plan: null,
+      catalog,
       snapshot: null,
       syncState: null,
       error: 'Workout not found.',
@@ -75,6 +79,7 @@ export async function loadWorkoutSession(
   if (cached && (offline || cached.syncState !== 'clean' || !supabase))
     return {
       plan,
+      catalog,
       snapshot: cached.snapshot,
       syncState: cached.syncState,
       error: planning.error,
@@ -82,6 +87,7 @@ export async function loadWorkoutSession(
   if (offline || !supabase)
     return {
       plan,
+      catalog,
       snapshot: cached?.snapshot ?? null,
       syncState: cached?.syncState ?? null,
       error: planning.error,
@@ -97,6 +103,7 @@ export async function loadWorkoutSession(
   if (result.error)
     return {
       plan,
+      catalog,
       snapshot: cached?.snapshot ?? null,
       syncState: cached?.syncState ?? null,
       error: result.error.message,
@@ -104,6 +111,7 @@ export async function loadWorkoutSession(
   if (!result.data)
     return {
       plan,
+      catalog,
       snapshot: cached?.snapshot ?? null,
       syncState: cached?.syncState ?? null,
       error: planning.error,
@@ -124,6 +132,7 @@ export async function loadWorkoutSession(
   if (intervals.error || exercises.error)
     return {
       plan,
+      catalog,
       snapshot: cached?.snapshot ?? null,
       syncState: cached?.syncState ?? null,
       error: intervals.error?.message ?? exercises.error?.message ?? null,
@@ -142,6 +151,7 @@ export async function loadWorkoutSession(
   if (sets.error)
     return {
       plan,
+      catalog,
       snapshot: cached?.snapshot ?? null,
       syncState: cached?.syncState ?? null,
       error: sets.error.message,
@@ -153,7 +163,7 @@ export async function loadWorkoutSession(
     sets: (sets.data ?? []) as LoggedSetRow[],
   };
   await cacheRemoteSession(accountId, snapshot);
-  return { plan, snapshot, syncState: 'clean', error: planning.error };
+  return { plan, catalog, snapshot, syncState: 'clean', error: planning.error };
 }
 
 async function keepCurrentSessionEdit(
