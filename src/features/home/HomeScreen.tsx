@@ -25,7 +25,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { FilterImage } from 'react-native-svg/filter-image';
+import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
+import { CardArtwork } from '../artwork/ArtworkLayers';
 import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
@@ -71,7 +72,8 @@ function Metric({
 export function HomeScreen() {
   const router = useRouter();
   const desktop = useDesktopLayout();
-  const { homeHero: homeArtwork, homeWorkout: workoutArtwork } = usePageArtwork('home');
+  const { homeHero: homeArtwork, homeWorkout: workoutArtwork } =
+    usePageArtwork('home');
   const { accountId, status } = useAuth();
   const [weekOffset, setWeekOffset] = useState(0);
   const [result, setResult] = useState<HomeLoadResult | null>(null);
@@ -166,12 +168,11 @@ export function HomeScreen() {
         <View style={[styles.heroArea, desktop && styles.desktopHeroArea]}>
           {desktop && (
             <>
-              <FilterImage
+              <ArtworkFilterImage
                 source={homeArtwork.source}
                 style={styles.desktopHeroImage}
                 resizeMode="contain"
                 filters={homeArtwork.filters}
-                accessible={false}
               />
               <Svg style={styles.desktopHeroFade} width="100%" height="100%">
                 <Defs>
@@ -207,12 +208,11 @@ export function HomeScreen() {
           <View style={!desktop && styles.mobileGreetingArea}>
             {!desktop && (
               <View pointerEvents="none" style={styles.mobileHeroArtwork}>
-                <FilterImage
+                <ArtworkFilterImage
                   source={homeArtwork.source}
                   style={styles.mobileHeroImage}
                   resizeMode="contain"
                   filters={homeArtwork.filters}
-                  accessible={false}
                 />
                 <Svg style={styles.mobileHeroFade} width="100%" height="100%">
                   <Defs>
@@ -371,47 +371,7 @@ export function HomeScreen() {
           <View
             style={[styles.todayCard, desktop && styles.desktopSummaryCard]}
           >
-            <View pointerEvents="none" style={styles.workoutArtwork}>
-              <FilterImage
-                source={workoutArtwork.source}
-                style={styles.workoutImage}
-                resizeMode="cover"
-                filters={workoutArtwork.filters}
-                accessible={false}
-              />
-              <Svg style={styles.workoutImageFade} width="100%" height="100%">
-                <Defs>
-                  <LinearGradient
-                    id="workoutImageFade"
-                    x1="0"
-                    y1="0"
-                    x2="1"
-                    y2="0"
-                  >
-                    <Stop
-                      offset="0"
-                      stopColor={colors.surface}
-                      stopOpacity="0.98"
-                    />
-                    <Stop
-                      offset="0.58"
-                      stopColor={colors.surface}
-                      stopOpacity="0.82"
-                    />
-                    <Stop
-                      offset="1"
-                      stopColor={colors.surface}
-                      stopOpacity="0.48"
-                    />
-                  </LinearGradient>
-                </Defs>
-                <Rect
-                  width="100%"
-                  height="100%"
-                  fill="url(#workoutImageFade)"
-                />
-              </Svg>
-            </View>
+            <CardArtwork artwork={workoutArtwork} placement="workout" />
             <View style={styles.todayContent}>
               <Text style={styles.eyebrow}>
                 {weekOffset === 0 ? 'TODAY’S WORKOUT' : 'THIS WEEK’S WORKOUTS'}
@@ -807,9 +767,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: spacing.lg,
   },
-  workoutArtwork: { ...StyleSheet.absoluteFill },
-  workoutImage: { width: '100%', height: '100%' },
-  workoutImageFade: { ...StyleSheet.absoluteFill },
   todayContent: { padding: spacing.xl },
   eyebrow: {
     color: colors.textMuted,

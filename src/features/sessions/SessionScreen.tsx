@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { FilterImage } from 'react-native-svg/filter-image';
+import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
 import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
@@ -651,12 +651,11 @@ export function SessionScreen() {
             <View style={showCompletedHero && styles.completedHeading}>
               {showCompletedHero ? (
                 <View pointerEvents="none" style={styles.completedHeroArtwork}>
-                  <FilterImage
+                  <ArtworkFilterImage
                     source={completedArtwork.source}
                     style={styles.completedHeroImage}
                     resizeMode="contain"
                     filters={completedArtwork.filters}
-                    accessible={false}
                   />
                   <Svg
                     style={styles.completedHeroFade}

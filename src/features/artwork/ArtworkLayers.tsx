@@ -2,10 +2,10 @@ import { Asset } from 'expo-asset';
 import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { FilterImage } from 'react-native-svg/filter-image';
 
 import { colors, radii } from '../../theme/tokens';
 import { cardArtworkFraming, type ArtworkEntry } from './artworkLibrary';
+import { ArtworkFilterImage } from './ArtworkFilterImage';
 
 export function CutoutArtwork({
   artwork,
@@ -18,12 +18,11 @@ export function CutoutArtwork({
 }) {
   return (
     <View pointerEvents="none" style={[styles.cutout, style]}>
-      <FilterImage
+      <ArtworkFilterImage
         source={artwork.source}
         filters={artwork.filters}
         style={[styles.image, { opacity: artwork.opacity ?? 0.86 }]}
         resizeMode="contain"
-        accessible={false}
       />
       <Svg style={styles.fade} width="100%" height="100%">
         <Defs>
@@ -45,7 +44,7 @@ export function CardArtwork({
   surface = colors.surface,
 }: {
   artwork: ArtworkEntry;
-  placement: 'goal' | 'record';
+  placement: 'goal' | 'record' | 'workout';
   surface?: string;
 }) {
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
@@ -58,29 +57,37 @@ export function CardArtwork({
     source.width && source.height ? source.width / source.height : 1;
   const maxWidth = placement === 'goal' ? 420 : 320;
   const imageWidth =
-    Math.min(
-      maxWidth,
-      Math.max(bounds.width * 0.6, bounds.height * 0.95 * ratio),
-    ) * (framing.zoom ?? 1);
+    placement === 'workout'
+      ? Math.min(bounds.width * 0.96, bounds.height * 0.92 * ratio)
+      : Math.min(
+          maxWidth,
+          Math.max(bounds.width * 0.6, bounds.height * 0.95 * ratio),
+        ) * (framing.zoom ?? 1);
   const imageHeight = imageWidth / ratio;
   const imageLeft =
-    bounds.width * (placement === 'goal' ? 0.77 : 0.75) -
-    framing.focusX * imageWidth;
+    placement === 'workout'
+      ? bounds.width - imageWidth
+      : bounds.width * (placement === 'goal' ? 0.77 : 0.75) -
+        framing.focusX * imageWidth;
   const imageTop =
-    bounds.height * (placement === 'goal' ? 0.35 : 0.4) -
-    framing.focusY * imageHeight;
+    placement === 'workout'
+      ? (bounds.height - imageHeight) / 2
+      : bounds.height * (placement === 'goal' ? 0.35 : 0.4) -
+        framing.focusY * imageHeight;
   // Keep the artwork's left edge fully under the card colour, then reveal it gradually.
   const fadeStart =
-    bounds.width > 0
-      ? Math.min(
-          0.68,
-          Math.max(
-            0.32,
-            (imageLeft + Math.min(bounds.width * 0.08, 28)) / bounds.width,
-          ),
-        )
-      : 0.42;
-  const fadeEnd = Math.min(1, fadeStart + 0.42);
+    placement === 'workout'
+      ? 0.22
+      : bounds.width > 0
+        ? Math.min(
+            0.68,
+            Math.max(
+              0.32,
+              (imageLeft + Math.min(bounds.width * 0.08, 28)) / bounds.width,
+            ),
+          )
+        : 0.42;
+  const fadeEnd = placement === 'workout' ? 1 : Math.min(1, fadeStart + 0.42);
 
   return (
     <View
@@ -96,7 +103,7 @@ export function CardArtwork({
       }}
     >
       {bounds.width > 0 && bounds.height > 0 ? (
-        <FilterImage
+        <ArtworkFilterImage
           source={artwork.source}
           filters={framing.filters ?? artwork.filters}
           style={{
@@ -108,8 +115,26 @@ export function CardArtwork({
             opacity: framing.opacity ?? Math.max(artwork.opacity ?? 0.6, 0.86),
           }}
           resizeMode="contain"
-          accessible={false}
         />
+      ) : null}
+      {placement === 'workout' ? (
+        <Svg style={styles.fade} width="100%" height="100%">
+          <Defs>
+            <LinearGradient
+              id="workoutVerticalFade"
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="1"
+            >
+              <Stop offset="0" stopColor={surface} stopOpacity="1" />
+              <Stop offset="0.1" stopColor={surface} stopOpacity="0" />
+              <Stop offset="0.82" stopColor={surface} stopOpacity="0" />
+              <Stop offset="1" stopColor={surface} stopOpacity="1" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#workoutVerticalFade)" />
+        </Svg>
       ) : null}
       <Svg style={styles.fade} width="100%" height="100%">
         <Defs>
