@@ -5,6 +5,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApexBrand } from '../../components/ApexBrand';
+import { CutoutArtwork } from '../artwork/ArtworkLayers';
+import { usePageArtwork } from '../artwork/useArtwork';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import { useAuth } from './AuthProvider';
@@ -12,6 +14,7 @@ import { useAuth } from './AuthProvider';
 export function AccountScreen() {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const { accountStandalone: standaloneArtwork } = usePageArtwork('account');
   const { session, status, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +82,15 @@ export function AccountScreen() {
             </Text>
           </Pressable>
         </View>
+        <View style={styles.standaloneArea}>
+          <CutoutArtwork
+            artwork={standaloneArtwork}
+            style={[
+              styles.standaloneArtwork,
+              desktop && styles.desktopStandaloneArtwork,
+            ]}
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -108,6 +120,15 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: typography.size.body,
   },
+  standaloneArea: {
+    flex: 1,
+    minHeight: 280,
+    alignItems: 'center',
+    overflow: 'hidden',
+    marginTop: spacing.xl,
+  },
+  standaloneArtwork: { width: '100%', maxWidth: 360, height: 420 },
+  desktopStandaloneArtwork: { maxWidth: 420, height: 500 },
   card: {
     borderRadius: radii.lg,
     borderWidth: 1,

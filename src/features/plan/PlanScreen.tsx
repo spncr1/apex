@@ -21,6 +21,8 @@ import {
 } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { usePageArtwork } from '../artwork/useArtwork';
+import { CardArtwork } from '../artwork/ArtworkLayers';
 import {
   adaptPlannedWorkout,
   archiveFinishedWorkout,
@@ -64,6 +66,8 @@ function initialEditorValue(selection: EditorSelection): WorkoutEditorValue {
 export function PlanScreen() {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const { planHeader: headerArtwork, planGoal: goalArtwork } =
+    usePageArtwork('plan');
   const [selectedDayIndex, setSelectedDayIndex] = useState(
     () => (new Date().getDay() + 6) % 7,
   );
@@ -271,6 +275,7 @@ export function PlanScreen() {
 
   return (
     <ScreenFrame
+      artwork={headerArtwork}
       eyebrow="YOUR SCHEDULE"
       title="Plan"
       subtitle="Build workouts and schedule your week."
@@ -290,6 +295,7 @@ export function PlanScreen() {
       {snapshot ? (
         <>
           <View style={styles.goalCard}>
+            <CardArtwork artwork={goalArtwork} placement="goal" />
             <View style={styles.sectionHeading}>
               <CalendarDays size={23} color={colors.accent} />
               <Text style={styles.sectionTitle}>Weekly Goal</Text>
@@ -641,6 +647,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   goalCard: {
+    position: 'relative',
+    overflow: 'hidden',
     borderWidth: 1,
     borderLeftWidth: 5,
     borderLeftColor: colors.accent,
@@ -666,8 +674,8 @@ const styles = StyleSheet.create({
     width: 56,
     flexShrink: 0,
     height: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: colors.accent,
     borderRadius: radii.sm,
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,

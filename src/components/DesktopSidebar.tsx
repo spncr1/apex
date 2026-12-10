@@ -31,7 +31,6 @@ export function DesktopSidebar() {
     <View style={styles.sidebar}>
       <View style={styles.brand}>
         <ApexLogo height={72} />
-        <Text style={styles.tagline}>TRAIN / LOG / PROGRESS</Text>
       </View>
       <View style={styles.links}>
         {links.map(({ label, path, icon: Icon }) => {
@@ -97,12 +96,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   brand: { alignItems: 'center', marginBottom: 48 },
-  tagline: {
-    color: colors.textMuted,
-    fontFamily: typography.family.semibold,
-    fontSize: 10,
-    letterSpacing: 1.4,
-  },
   links: { gap: spacing.sm },
   link: {
     minHeight: 52,

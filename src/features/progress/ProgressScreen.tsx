@@ -18,6 +18,9 @@ import {
 } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { usePageArtwork } from '../artwork/useArtwork';
+import { progressRecordAlternates } from '../artwork/artworkLibrary';
+import { CardArtwork } from '../artwork/ArtworkLayers';
 import {
   loadProgress,
   progressRange,
@@ -32,6 +35,26 @@ import { dateKey, formatSessionDate } from '../home/dates';
 export function ProgressScreen() {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const { progressHeader: headerArtwork, progressRecord: recordArtwork } =
+    usePageArtwork('progress');
+  const recordArtworks = useMemo(() => {
+    const usedHeroes = new Set([headerArtwork.hero]);
+    const usedSources = new Set<number>();
+    const start =
+      Math.abs(recordArtwork.source + headerArtwork.source) %
+      progressRecordAlternates.length;
+    const alternates = [
+      ...progressRecordAlternates.slice(start),
+      ...progressRecordAlternates.slice(0, start),
+    ];
+    return [recordArtwork, ...alternates].filter((artwork) => {
+      if (usedHeroes.has(artwork.hero) || usedSources.has(artwork.source))
+        return false;
+      usedHeroes.add(artwork.hero);
+      usedSources.add(artwork.source);
+      return true;
+    });
+  }, [headerArtwork, recordArtwork]);
   const { accountId, status } = useAuth();
   const [period, setPeriod] = useState<ProgressPeriod>('week');
   const [offset, setOffset] = useState(0);
@@ -101,6 +124,7 @@ export function ProgressScreen() {
     ) : null;
   return (
     <ScreenFrame
+      artwork={headerArtwork}
       eyebrow="YOUR PROGRESS"
       title="Progress"
       subtitle="See the work you have logged."
@@ -199,7 +223,7 @@ export function ProgressScreen() {
             </Text>
           </View>
           {visibleBests.length ? (
-            visibleBests.map((best) => (
+            visibleBests.map((best, index) => (
               <Pressable
                 key={best.exerciseId}
                 style={styles.sessionRow}
@@ -212,6 +236,17 @@ export function ProgressScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={'Open ' + best.name}
               >
+                {recordArtworks[index] ? (
+                  <CardArtwork
+                    artwork={recordArtworks[index]}
+                    placement="record"
+                  />
+                ) : (
+                  <View pointerEvents="none" style={styles.recordPattern}>
+                    <View style={styles.recordPatternStripe} />
+                    <View style={styles.recordPatternStripeSecond} />
+                  </View>
+                )}
                 <View style={styles.sessionText}>
                   <Text style={styles.sessionName}>{best.name}</Text>
                   <Text style={styles.sessionDate}>
@@ -332,7 +367,13 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.md,
   },
-  bestValue: { color: colors.accent, fontFamily: typography.family.semibold },
+  bestValue: {
+    color: colors.accent,
+    fontFamily: typography.family.semibold,
+    textShadowColor: colors.background,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
+  },
   weekRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -419,7 +460,32 @@ const styles = StyleSheet.create({
     color: colors.accent,
     fontFamily: typography.family.semibold,
   },
+  recordPattern: {
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
+    backgroundColor: colors.surfaceElevated,
+  },
+  recordPatternStripe: {
+    position: 'absolute',
+    right: '16%',
+    top: -60,
+    width: 36,
+    height: 240,
+    backgroundColor: colors.surface,
+    transform: [{ rotate: '28deg' }],
+  },
+  recordPatternStripeSecond: {
+    position: 'absolute',
+    right: '4%',
+    top: -60,
+    width: 18,
+    height: 240,
+    backgroundColor: colors.border,
+    transform: [{ rotate: '28deg' }],
+  },
   sessionRow: {
+    position: 'relative',
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

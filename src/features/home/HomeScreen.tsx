@@ -24,6 +24,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { FilterImage } from 'react-native-svg/filter-image';
+import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
@@ -68,6 +71,7 @@ function Metric({
 export function HomeScreen() {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const { homeHero: homeArtwork, homeWorkout: workoutArtwork } = usePageArtwork('home');
   const { accountId, status } = useAuth();
   const [weekOffset, setWeekOffset] = useState(0);
   const [result, setResult] = useState<HomeLoadResult | null>(null);
@@ -161,24 +165,97 @@ export function HomeScreen() {
       >
         <View style={[styles.heroArea, desktop && styles.desktopHeroArea]}>
           {desktop && (
-            <View pointerEvents="none" style={styles.desktopHeroPlaceholder} />
-          )}
-          <View pointerEvents="none" style={styles.heroSlashOne} />
-          <View pointerEvents="none" style={styles.heroSlashTwo} />
-          <AccountButton />
-          {!desktop && (
             <>
-              <ApexBrand />
-              <Text style={styles.brandSub}>TRAIN / LOG / PROGRESS</Text>
+              <FilterImage
+                source={homeArtwork.source}
+                style={styles.desktopHeroImage}
+                resizeMode="contain"
+                filters={homeArtwork.filters}
+                accessible={false}
+              />
+              <Svg style={styles.desktopHeroFade} width="100%" height="100%">
+                <Defs>
+                  <LinearGradient
+                    id="desktopHomeHeroFade"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <Stop
+                      offset="0"
+                      stopColor={colors.background}
+                      stopOpacity="0"
+                    />
+                    <Stop
+                      offset="1"
+                      stopColor={colors.background}
+                      stopOpacity="1"
+                    />
+                  </LinearGradient>
+                </Defs>
+                <Rect
+                  width="100%"
+                  height="100%"
+                  fill="url(#desktopHomeHeroFade)"
+                />
+              </Svg>
             </>
           )}
-          <Text style={[styles.greeting, desktop && styles.desktopGreeting]}>
-            Good{' '}
-            <Text style={styles.greetingAccent}>
-              {greetingFor(today)},{'\n'}Spencer.
+          <AccountButton />
+          {!desktop && <ApexBrand />}
+          <View style={!desktop && styles.mobileGreetingArea}>
+            {!desktop && (
+              <View pointerEvents="none" style={styles.mobileHeroArtwork}>
+                <FilterImage
+                  source={homeArtwork.source}
+                  style={styles.mobileHeroImage}
+                  resizeMode="contain"
+                  filters={homeArtwork.filters}
+                  accessible={false}
+                />
+                <Svg style={styles.mobileHeroFade} width="100%" height="100%">
+                  <Defs>
+                    <LinearGradient
+                      id="homeHeroFade"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <Stop
+                        offset="0"
+                        stopColor={colors.background}
+                        stopOpacity="0"
+                      />
+                      <Stop
+                        offset="1"
+                        stopColor={colors.background}
+                        stopOpacity="1"
+                      />
+                    </LinearGradient>
+                  </Defs>
+                  <Rect width="100%" height="100%" fill="url(#homeHeroFade)" />
+                </Svg>
+              </View>
+            )}
+            <Text
+              style={[
+                styles.greeting,
+                desktop ? styles.desktopGreeting : styles.mobileGreeting,
+              ]}
+            >
+              Good{' '}
+              <Text style={styles.greetingAccent}>{greetingFor(today)},</Text>
+              {'\n'}Spencer.
             </Text>
-          </Text>
-          <Text style={[styles.subGreeting, desktop && styles.desktopGreeting]}>
+          </View>
+          <Text
+            style={[
+              styles.subGreeting,
+              desktop ? styles.desktopGreeting : styles.mobileSubGreeting,
+            ]}
+          >
             Here’s your week at a glance.
           </Text>
         </View>
@@ -294,7 +371,47 @@ export function HomeScreen() {
           <View
             style={[styles.todayCard, desktop && styles.desktopSummaryCard]}
           >
-            <View pointerEvents="none" style={styles.cardSlash} />
+            <View pointerEvents="none" style={styles.workoutArtwork}>
+              <FilterImage
+                source={workoutArtwork.source}
+                style={styles.workoutImage}
+                resizeMode="cover"
+                filters={workoutArtwork.filters}
+                accessible={false}
+              />
+              <Svg style={styles.workoutImageFade} width="100%" height="100%">
+                <Defs>
+                  <LinearGradient
+                    id="workoutImageFade"
+                    x1="0"
+                    y1="0"
+                    x2="1"
+                    y2="0"
+                  >
+                    <Stop
+                      offset="0"
+                      stopColor={colors.surface}
+                      stopOpacity="0.98"
+                    />
+                    <Stop
+                      offset="0.58"
+                      stopColor={colors.surface}
+                      stopOpacity="0.82"
+                    />
+                    <Stop
+                      offset="1"
+                      stopColor={colors.surface}
+                      stopOpacity="0.48"
+                    />
+                  </LinearGradient>
+                </Defs>
+                <Rect
+                  width="100%"
+                  height="100%"
+                  fill="url(#workoutImageFade)"
+                />
+              </Svg>
+            </View>
             <View style={styles.todayContent}>
               <Text style={styles.eyebrow}>
                 {weekOffset === 0 ? 'TODAY’S WORKOUT' : 'THIS WEEK’S WORKOUTS'}
@@ -539,21 +656,40 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
     paddingBottom: spacing.xxl,
   },
-  desktopHeroPlaceholder: {
+  desktopHeroImage: {
     position: 'absolute',
-    right: 0,
-    top: 0,
-    width: '38%',
-    height: 170,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    overflow: 'hidden',
+    right: -spacing.lg,
+    top: -spacing.lg,
+    width: 550,
+    height: 408,
+  },
+  desktopHeroFade: {
+    position: 'absolute',
+    right: -spacing.lg,
+    bottom: 0,
+    width: 550,
+    height: 110,
   },
   desktopGreeting: { maxWidth: '58%' },
+  mobileGreetingArea: { minHeight: 210, paddingTop: spacing.xxl },
+  mobileGreeting: { maxWidth: '65%', marginLeft: spacing.sm },
+  mobileHeroArtwork: {
+    position: 'absolute',
+    right: -(spacing.xxl + spacing.xl + spacing.lg),
+    bottom: -spacing.sm,
+    width: '80%',
+    height: 225,
+  },
+  mobileHeroImage: { width: '100%', height: '100%', opacity: 0.9 },
+  mobileHeroFade: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: '100%',
+    height: 140,
+  },
   desktopHeroArea: {
-    minHeight: 190,
+    minHeight: 250,
     paddingTop: spacing.lg,
     marginBottom: spacing.xl,
   },
@@ -571,33 +707,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     overflow: 'hidden',
   },
-  heroSlashOne: {
-    position: 'absolute',
-    top: -60,
-    right: 35,
-    width: 82,
-    height: 230,
-    backgroundColor: colors.accent,
-    opacity: 0.18,
-    transform: [{ rotate: '28deg' }],
-  },
-  heroSlashTwo: {
-    position: 'absolute',
-    top: -55,
-    right: 8,
-    width: 17,
-    height: 210,
-    backgroundColor: colors.accent,
-    opacity: 0.35,
-    transform: [{ rotate: '28deg' }],
-  },
-  brandSub: {
-    color: colors.textMuted,
-    fontFamily: typography.family.regular,
-    fontSize: 10,
-    letterSpacing: 1.5,
-    textAlign: 'center',
-  },
   greeting: {
     marginTop: spacing.lg,
     color: colors.textPrimary,
@@ -606,10 +715,11 @@ const styles = StyleSheet.create({
     lineHeight: 40,
   },
   greetingAccent: { color: colors.accent },
+  mobileSubGreeting: { textAlign: 'center' },
   subGreeting: {
     color: colors.textMuted,
-    fontFamily: typography.family.regular,
-    fontSize: typography.size.body,
+    fontFamily: typography.family.semibold,
+    fontSize: 18,
     marginTop: spacing.sm,
   },
   notice: {
@@ -697,16 +807,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: spacing.lg,
   },
-  cardSlash: {
-    position: 'absolute',
-    top: -55,
-    right: 10,
-    width: 105,
-    height: 300,
-    backgroundColor: colors.accent,
-    opacity: 0.09,
-    transform: [{ rotate: '26deg' }],
-  },
+  workoutArtwork: { ...StyleSheet.absoluteFill },
+  workoutImage: { width: '100%', height: '100%' },
+  workoutImageFade: { ...StyleSheet.absoluteFill },
   todayContent: { padding: spacing.xl },
   eyebrow: {
     color: colors.textMuted,

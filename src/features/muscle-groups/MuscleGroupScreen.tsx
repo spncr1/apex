@@ -25,6 +25,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountButton } from '../../components/AccountButton';
+import { CutoutArtwork } from '../artwork/ArtworkLayers';
+import { usePageArtwork } from '../artwork/useArtwork';
 import {
   deleteCachedRead,
   getCachedRead,
@@ -76,6 +78,7 @@ export function MuscleGroupScreen({
 }) {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const { muscleGroupHeader: headerArtwork } = usePageArtwork('muscleGroup');
   const { accountId, status } = useAuth();
   const [data, setData] = useState<GroupData | null>(null);
   const [groupOptions, setGroupOptions] = useState<MuscleGroupRow[]>([]);
@@ -793,11 +796,14 @@ export function MuscleGroupScreen({
           <ChevronLeft color={colors.textPrimary} />
           <Text style={styles.backText}>Back</Text>
         </Pressable>
-        <View style={styles.eyebrowRow}>
-          <View style={styles.mark} />
-          <Text style={styles.eyebrow}>MUSCLE GROUP</Text>
+        <View style={styles.heroHeading}>
+          <CutoutArtwork artwork={headerArtwork} style={[styles.headerArtwork, desktop && styles.desktopHeaderArtwork]} />
+          <View style={styles.eyebrowRow}>
+            <View style={styles.mark} />
+            <Text style={styles.eyebrow}>MUSCLE GROUP</Text>
+          </View>
+          <Text style={styles.title}>{data?.group.name ?? 'Muscle Group'}</Text>
         </View>
-        <Text style={styles.title}>{data?.group.name ?? 'Muscle Group'}</Text>
         {status === 'offline' ? (
           <Text style={styles.notice}>Showing saved data.</Text>
         ) : null}
@@ -1289,6 +1295,9 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: typography.size.body,
   },
+  heroHeading: { position: 'relative', minHeight: 145 },
+  headerArtwork: { position: 'absolute', right: 0, top: -spacing.sm, width: '42%', height: 160 },
+  desktopHeaderArtwork: { width: 215, height: 185, top: -spacing.lg },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   mark: {
     width: 5,
@@ -1308,6 +1317,7 @@ const styles = StyleSheet.create({
     fontSize: typography.size.hero,
     marginTop: spacing.sm,
     marginBottom: spacing.lg,
+    maxWidth: '70%',
   },
   notice: {
     color: colors.textMuted,

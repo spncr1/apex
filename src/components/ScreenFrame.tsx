@@ -1,8 +1,17 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, spacing, typography } from '../theme/tokens';
+import { CutoutArtwork } from '../features/artwork/ArtworkLayers';
+import type { ArtworkEntry } from '../features/artwork/artworkLibrary';
 import { useDesktopLayout } from '../theme/useDesktopLayout';
 import { AccountButton } from './AccountButton';
 import { ApexBrand } from './ApexBrand';
@@ -11,11 +20,15 @@ export function ScreenFrame({
   eyebrow,
   title,
   subtitle,
+  artwork,
+  artworkStyle,
   children,
 }: {
   eyebrow: string;
   title: string;
   subtitle: string;
+  artwork?: ArtworkEntry;
+  artworkStyle?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
   const desktop = useDesktopLayout();
@@ -29,12 +42,32 @@ export function ScreenFrame({
       >
         {!desktop && <ApexBrand />}
         <AccountButton style={styles.accountButton} />
-        <View style={styles.eyebrowRow}>
-          <View style={styles.eyebrowMark} />
-          <Text style={styles.eyebrow}>{eyebrow}</Text>
+        <View
+          style={[styles.headingArea, artwork && styles.headingAreaWithArtwork]}
+        >
+          {artwork ? (
+            <CutoutArtwork
+              artwork={artwork}
+              style={[
+                styles.headerArtwork,
+                desktop && styles.desktopHeaderArtwork,
+                artworkStyle,
+              ]}
+            />
+          ) : null}
+          <View style={styles.eyebrowRow}>
+            <View style={styles.eyebrowMark} />
+            <Text style={styles.eyebrow}>{eyebrow}</Text>
+          </View>
+          <Text style={[styles.title, artwork && styles.titleWithArtwork]}>
+            {title}
+          </Text>
+          <Text
+            style={[styles.subtitle, artwork && styles.subtitleWithArtwork]}
+          >
+            {subtitle}
+          </Text>
         </View>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -57,6 +90,18 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
     paddingBottom: spacing.xxl,
   },
+  headingArea: { position: 'relative' },
+  headingAreaWithArtwork: { minHeight: 170 },
+  headerArtwork: {
+    position: 'absolute',
+    right: -spacing.sm,
+    top: -spacing.sm,
+    width: '43%',
+    height: 180,
+  },
+  desktopHeaderArtwork: { width: 220, height: 205, right: 0, top: -spacing.lg },
+  titleWithArtwork: { maxWidth: '72%' },
+  subtitleWithArtwork: { maxWidth: '66%' },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   eyebrowMark: {
     width: 5,

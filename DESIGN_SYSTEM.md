@@ -32,5 +32,6 @@ Use the typed values in `src/theme/tokens.ts` as the single source for colours, 
 
 - Anatome is the approved source for anatomical SVG artwork. Keep approved files under `assets/anatomy/`. Future static and interactive views should use the same artwork where technically possible. Do not invent missing anatomical regions, SVG paths, or anatomical data.
 - The owner will select and supply superhero artwork for `assets/heroes/`. Do not generate, download, substitute, or source it independently.
+- For every new superhero image, tune its colours to APEX’s navy, black, and electric-yellow palette before placing it in the interface. Use a colour matrix or saturation filter on the image and a background-coloured gradient or fade where it meets the page or a card. Keep the character recognisable and text readable; review the result at mobile and desktop sizes. Tune filter and fade values for each image rather than applying one set of numbers to every asset. The Home hero and Today’s Workout artwork in `src/features/home/HomeScreen.tsx` are the current examples.
 - APEX is the approved product name. Keep the owner-supplied logo in `assets/branding/` and app icons in `assets/icons/`.
 - Future UI must respect the logo, title, and artwork placements in the relevant mockups. Do not infer a permanent brand from the mockup text.

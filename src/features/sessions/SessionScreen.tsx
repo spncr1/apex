@@ -23,6 +23,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { FilterImage } from 'react-native-svg/filter-image';
+import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
@@ -172,6 +175,12 @@ export function SessionScreen() {
     ? (editBase ?? loaded?.snapshot ?? null)
     : (loaded?.snapshot ?? null);
   const editable = snapshot?.session.status === 'in_progress' || editing;
+  const showCompletedHero =
+    snapshot?.session.status === 'completed' && !editing;
+  const { completedSession: completedArtwork } = usePageArtwork(
+    'completedSession',
+    showCompletedHero,
+  );
   const running = snapshot ? isRunning(snapshot) : false;
   const exerciseCount =
     snapshot?.exercises.length ?? loaded?.plan?.exercises.length ?? 0;
@@ -616,42 +625,93 @@ export function SessionScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.top}>
-        <Pressable
-          onPress={leaveSession}
-          style={styles.back}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <ArrowLeft color={colors.textPrimary} />
-        </Pressable>
-        <ApexBrand />
-        <AccountButton style={styles.accountButton} />
-      </View>
-      {loading ? (
-        <ActivityIndicator color={colors.accent} style={styles.loader} />
-      ) : (
-        <>
-          <ScrollView
-            contentContainerStyle={[
-              styles.content,
-              desktop && styles.desktopContent,
-            ]}
-            keyboardShouldPersistTaps="handled"
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          desktop && styles.desktopContent,
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.top}>
+          <Pressable
+            onPress={leaveSession}
+            style={styles.back}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
           >
-            <Text style={styles.eyebrow}>WORKOUT SESSION</Text>
-            <Text style={styles.title}>
-              {loaded?.plan?.plan.name_snapshot ?? 'Workout'}
-            </Text>
-            <Text style={styles.sub}>
-              {date ? formatDay(new Date(`${date}T12:00:00`)) : ''} ·{' '}
-              {loaded?.plan?.plan.goal_snapshot ?? 'Workout'}
-            </Text>
-            {loaded?.plan || snapshot ? (
-              <Text style={styles.sessionTotals}>
-                {exerciseCount} exercises · {workingSetCount} working sets
-              </Text>
-            ) : null}
+            <ArrowLeft color={colors.textPrimary} />
+          </Pressable>
+          <ApexBrand />
+          <AccountButton style={styles.accountButton} />
+        </View>
+        {loading ? (
+          <ActivityIndicator color={colors.accent} style={styles.loader} />
+        ) : (
+          <>
+            <View style={showCompletedHero && styles.completedHeading}>
+              {showCompletedHero ? (
+                <View pointerEvents="none" style={styles.completedHeroArtwork}>
+                  <FilterImage
+                    source={completedArtwork.source}
+                    style={styles.completedHeroImage}
+                    resizeMode="contain"
+                    filters={completedArtwork.filters}
+                    accessible={false}
+                  />
+                  <Svg
+                    style={styles.completedHeroFade}
+                    width="100%"
+                    height="100%"
+                  >
+                    <Defs>
+                      <LinearGradient
+                        id="completedHeroFade"
+                        x1="0"
+                        y1="0"
+                        x2="1"
+                        y2="0"
+                      >
+                        <Stop
+                          offset="0"
+                          stopColor={colors.background}
+                          stopOpacity="1"
+                        />
+                        <Stop
+                          offset="0.35"
+                          stopColor={colors.background}
+                          stopOpacity="0.65"
+                        />
+                        <Stop
+                          offset="0.75"
+                          stopColor={colors.background}
+                          stopOpacity="0"
+                        />
+                      </LinearGradient>
+                    </Defs>
+                    <Rect
+                      width="100%"
+                      height="100%"
+                      fill="url(#completedHeroFade)"
+                    />
+                  </Svg>
+                </View>
+              ) : null}
+              <View style={showCompletedHero && styles.completedHeadingCopy}>
+                <Text style={styles.eyebrow}>WORKOUT SESSION</Text>
+                <Text style={styles.title}>
+                  {loaded?.plan?.plan.name_snapshot ?? 'Workout'}
+                </Text>
+                <Text style={styles.sub}>
+                  {date ? formatDay(new Date(`${date}T12:00:00`)) : ''} ·{' '}
+                  {loaded?.plan?.plan.goal_snapshot ?? 'Workout'}
+                </Text>
+                {loaded?.plan || snapshot ? (
+                  <Text style={styles.sessionTotals}>
+                    {exerciseCount} exercises · {workingSetCount} working sets
+                  </Text>
+                ) : null}
+              </View>
+            </View>
             {message ? <Text style={styles.message}>{message}</Text> : null}
             {saveNotice?.exerciseId === null ? (
               <Text style={styles.saveNotice} accessibilityLiveRegion="polite">
@@ -1010,9 +1070,9 @@ export function SessionScreen() {
                 </Text>
               </Pressable>
             ) : null}
-          </ScrollView>
-        </>
-      )}
+          </>
+        )}
+      </ScrollView>
       <Modal
         visible={exercisePicker !== null}
         transparent
@@ -1086,13 +1146,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   top: {
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
   },
-  accountButton: { right: spacing.lg },
+  accountButton: { top: 0, right: 0 },
   back: {
     position: 'absolute',
     top: 0,
-    left: spacing.lg,
+    left: 0,
     zIndex: 1,
     width: sizing.touchTarget,
     height: sizing.touchTarget,
@@ -1103,6 +1162,21 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
   },
   loader: { marginTop: spacing.xxl },
+  completedHeading: {
+    minHeight: 190,
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  completedHeadingCopy: { zIndex: 1 },
+  completedHeroArtwork: {
+    position: 'absolute',
+    top: 0,
+    right: -spacing.lg,
+    width: 190,
+    height: 190,
+  },
+  completedHeroImage: { width: '100%', height: '100%', opacity: 0.78 },
+  completedHeroFade: { ...StyleSheet.absoluteFill },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl },
   desktopContent: {
     width: '100%',
