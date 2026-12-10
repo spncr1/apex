@@ -16,6 +16,41 @@ export function dateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+// Database dates stay YYYY-MM-DD; dates shown or typed by users use DD/MM/YYYY.
+export function formatNumericDate(value: Date | string): string {
+  if (typeof value === 'string') {
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (dateOnly) return `${dateOnly[3]}/${dateOnly[2]}/${dateOnly[1]}`;
+  }
+  const date = typeof value === 'string' ? new Date(value) : value;
+  return `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;
+}
+
+export function parseNumericDate(value: string): string | null {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!match) return null;
+  const [, day, month, year] = match;
+  if (Number(year) < 1000) return null;
+  const date = new Date(0);
+  date.setUTCFullYear(Number(year), Number(month) - 1, Number(day));
+  if (
+    date.getUTCFullYear() !== Number(year) ||
+    date.getUTCMonth() + 1 !== Number(month) ||
+    date.getUTCDate() !== Number(day)
+  )
+    return null;
+  return `${year}-${month}-${day}`;
+}
+
+export function formatNumericDateTime(timestamp: string): string {
+  const date = new Date(timestamp);
+  const time = new Intl.DateTimeFormat('en-AU', {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
+  return `${formatNumericDate(date)} · ${time}`;
+}
+
 export function formatWeekRange(monday: Date): string {
   const sunday = addDays(monday, 6);
   const start = new Intl.DateTimeFormat('en-AU', { day: 'numeric' }).format(
@@ -36,7 +71,7 @@ export function formatDay(date: Date): string {
     day: 'numeric',
     month: 'short',
   }).format(date);
-  return `${weekday} - ${dayAndMonth}`;
+  return `${weekday} (${dayAndMonth})`;
 }
 
 export function formatSessionDate(timestamp: string): string {

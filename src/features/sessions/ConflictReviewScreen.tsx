@@ -26,6 +26,7 @@ import {
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import type { SessionSnapshot } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
+import { formatNumericDate, formatNumericDateTime } from '../home/dates';
 
 function Version({
   title,
@@ -40,7 +41,7 @@ function Version({
       <Text style={styles.versionTitle}>{title}</Text>
       <Text style={styles.meta}>
         {snapshot.session.status.replace('_', ' ')} ·{' '}
-        {new Date(snapshot.session.started_at).toLocaleString('en-AU')}
+        {formatNumericDateTime(snapshot.session.started_at)}
       </Text>
       <Text style={styles.meta}>
         {logged.length} logged sets · {snapshot.exercises.length} exercises
@@ -193,7 +194,7 @@ export function ConflictReviewScreen() {
             <Text style={styles.headingText}>Needs your choice</Text>
           </View>
           <Text style={styles.meta}>
-            {new Date(review.createdAt).toLocaleString('en-AU')}
+            {formatNumericDateTime(review.createdAt)}
           </Text>
           <Version title="This device" snapshot={review.localSnapshot} />
           <Version title="Synced version" snapshot={review.remoteSnapshot} />
@@ -233,7 +234,7 @@ export function ConflictReviewScreen() {
             accessibilityLabel="Show recoverable session copy"
           >
             <Text style={styles.headingText}>
-              {new Date(review.createdAt).toLocaleDateString('en-AU')} ·{' '}
+              {formatNumericDate(review.createdAt)} ·{' '}
               {review.choice === 'local' ? 'Synced copy' : 'Device copy'}
             </Text>
             {expanded === review.conflictId ? (

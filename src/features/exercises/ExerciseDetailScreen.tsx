@@ -35,13 +35,10 @@ import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type { LoggedSetRow } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
-import { formatDay } from '../home/dates';
+import { formatNumericDate } from '../home/dates';
 import { bestForHistory, loggedSetsFor } from './exerciseHistory';
 
-const displayDate = (stamp: string) => {
-  const date = new Date(stamp);
-  return `${formatDay(date)} ${date.getFullYear()}`;
-};
+const displayDate = formatNumericDate;
 const weightLabel = (value: number) =>
   `${Number.isInteger(value) ? value : value.toFixed(2)} kg`;
 

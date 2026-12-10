@@ -12,24 +12,12 @@ import {
 import type { PlanDetail } from '../../services/planningRepository';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import type { PlannedWorkoutRow } from '../../types/database';
+import { formatNumericDate, parseNumericDate } from '../home/dates';
 
 export type PlanAction =
   | { action: 'skip' }
   | { action: 'move'; date: string }
   | { action: 'swap'; other: PlannedWorkoutRow };
-
-function dateValid(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T12:00:00`);
-  return (
-    !Number.isNaN(date.getTime()) &&
-    [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0'),
-    ].join('-') === value
-  );
-}
 
 export function PlanActionSheet({
   plan,
@@ -47,14 +35,15 @@ export function PlanActionSheet({
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<'menu' | 'move' | 'swap'>('menu');
-  const [date, setDate] = useState(plan.plan.planned_date);
+  const [date, setDate] = useState(formatNumericDate(plan.plan.planned_date));
+  const targetDate = parseNumericDate(date);
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.panel}>
           <Text style={styles.title}>{plan.plan.name_snapshot}</Text>
           <Text style={styles.meta}>
-            {plan.plan.planned_date} · Dated workout
+            {formatNumericDate(plan.plan.planned_date)} · Dated workout
           </Text>
           <ScrollView
             style={styles.options}
@@ -86,7 +75,7 @@ export function PlanActionSheet({
                   otherPlans.map((other) => (
                     <ActionButton
                       key={other.id}
-                      label={`${other.name_snapshot} · ${other.planned_date}`}
+                      label={`${other.name_snapshot} · ${formatNumericDate(other.planned_date)}`}
                       onPress={() => onAction({ action: 'swap', other })}
                     />
                   ))
@@ -100,21 +89,27 @@ export function PlanActionSheet({
             {mode === 'move' ? (
               <>
                 <Text style={styles.meta}>
-                  Destination date (YYYY-MM-DD). Occupied dates are allowed.
+                  Destination date (DD/MM/YYYY). Occupied dates are allowed.
                 </Text>
                 <TextInput
                   style={styles.input}
                   value={date}
                   onChangeText={setDate}
-                  placeholder="YYYY-MM-DD"
+                  maxLength={10}
+                  placeholder="DD/MM/YYYY"
                   placeholderTextColor={colors.textMuted}
                   autoCapitalize="none"
                   accessibilityLabel="Move workout to date"
                 />
                 <ActionButton
                   label="Move workout"
-                  disabled={!dateValid(date) || date === plan.plan.planned_date}
-                  onPress={() => onAction({ action: 'move', date })}
+                  disabled={
+                    !targetDate || targetDate === plan.plan.planned_date
+                  }
+                  onPress={() => {
+                    if (targetDate)
+                      onAction({ action: 'move', date: targetDate });
+                  }}
                 />
               </>
             ) : null}

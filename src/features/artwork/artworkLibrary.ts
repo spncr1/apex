@@ -72,217 +72,217 @@ const artwork = (
 
 const blackPantherCutout = artwork(
   'black-panther',
-  require('../../../assets/heroes/422481-middle.png'),
+  require('../../../assets/heroes/home (main)/black-panther-stance-cutout.png'),
   lightCutout,
   0.82,
 );
 const blackPantherWhite = artwork(
   'black-panther',
-  require('../../../assets/heroes/422481-middle.png'),
+  require('../../../assets/heroes/home (main)/black-panther-stance-cutout.png'),
   lightCutout,
   0.6,
 );
 const spider2099Cutout = artwork(
   'spider-man',
-  require('../../../assets/heroes/9ahUFFjxa4MqmS4nCyb2zJuwlgtRrkVRKWLVtv8uAxtVqzuPQxz6zdQzpGh5Rq2gcjvLiOKmdJVswUE-o6cqahLJtuH9VZ6lryVWtcP-m6VbMVllDXnWv5Yi0FsjjnPHx0ruvhtGV7sdc9MX5FyxrY5d9KrxhNcjqtJ2OZep50U_NdnWeVtdHgDvk_LeinNX.png'),
+  require('../../../assets/heroes/home (main)/spider-man-2099-lunging-cutout.png'),
   spiderTone,
   0.8,
 );
 const astroOriginal = artwork(
   'astro-boy',
-  require('../../../assets/heroes/Astro_Boy.webp'),
+  require('../../../assets/heroes/plan (weekly goal)/astro-boy-scene.webp'),
   coolBackground,
   0.54,
 );
 const batmanCapeOriginal = artwork(
   'batman',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.49.52 am.png'),
+  require('../../../assets/heroes/home (workout card)/batman-cape-moon-scene.png'),
   darkBackground,
   0.63,
 );
 const supermanFlyingOriginal = artwork(
   'superman',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.50.09 am.png'),
+  require('../../../assets/heroes/home (workout card)/superman-flying-scene.png'),
   coolBackground,
   0.59,
 );
 const batmanCrouchOriginal = artwork(
   'batman',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.50.21 am.png'),
+  require('../../../assets/heroes/progress (new records)/batman-crouching-scene.png'),
   darkBackground,
   0.62,
 );
 const batmanShadowOriginal = artwork(
   'batman',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.50.28 am.png'),
+  require('../../../assets/heroes/home (workout card)/batman-shadow-scene.png'),
   darkBackground,
   0.67,
 );
 const supermanActionOriginal = artwork(
   'superman',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.51.02 am.png'),
+  require('../../../assets/heroes/home (workout card)/superman-action-scene.png'),
   coolBackground,
   0.57,
 );
 const ironManHologramOriginal = artwork(
   'iron-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.52.48 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/iron-man-hologram-scene.png'),
   coolBackground,
   0.57,
 );
 const ironManArmorOriginal = artwork(
   'iron-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.52.55 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/iron-man-armor-scene.png'),
   darkBackground,
   0.62,
 );
 const ironManBlueOriginal = artwork(
   'iron-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.53.03 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/iron-man-blue-armor-scene.png'),
   coolBackground,
   0.62,
 );
-const ironManRedOriginal = artwork(
-  'iron-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.54.30 am.png'),
+const flashStandingOriginal = artwork(
+  'flash',
+  require('../../../assets/heroes/plan (weekly goal)/flash-standing-scene.png'),
   whiteBackdrop,
   0.4,
 );
-const spiderRedOriginal = artwork(
-  'spider-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.54.45 am.png'),
+const flashRunningOriginal = artwork(
+  'flash',
+  require('../../../assets/heroes/progress (new records)/flash-running-scene.png'),
   whiteBackdrop,
   0.4,
 );
 const invinciblePose = artwork(
   'invincible',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.55.26 am.png'),
+  require('../../../assets/heroes/home (workout card)/invincible-hero-pose.png'),
   whiteBackdrop,
   0.42,
 );
 const invincibleFlight = artwork(
   'invincible',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.56.07 am.png'),
+  require('../../../assets/heroes/home (workout card)/invincible-flight.png'),
   whiteBackdrop,
   0.42,
 );
 const omniManPunch = artwork(
   'omni-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.56.51 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/omni-man-punch-scene.png'),
   whiteBackdrop,
   0.42,
 );
 const omniManStanding = artwork(
   'omni-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.56.58 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/omni-man-standing-scene.png'),
   whiteBackdrop,
   0.42,
 );
 const omniManFlight = artwork(
   'omni-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.57.14 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/omni-man-flight-scene.png'),
   coolBackground,
   0.53,
 );
 const omniManFlightAlt = artwork(
   'omni-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.57.23 am.png'),
+  require('../../../assets/heroes/plan (weekly goal)/omni-man-flight-alt-scene.png'),
   darkBackground,
   0.55,
 );
 const spider2099Scene = artwork(
   'spider-man',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.57.56 am.png'),
+  require('../../../assets/heroes/progress (new records)/spider-man-2099-scene.png'),
   darkBackground,
   0.58,
 );
 const blackPantherScene = artwork(
   'black-panther',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.58.05 am.png'),
+  require('../../../assets/heroes/progress (new records)/black-panther-scene.png'),
   darkBackground,
   0.59,
 );
 const astroScene = artwork(
   'astro-boy',
-  require('../../../assets/heroes/Screenshot 2026-12-09 at 10.59.25 am.png'),
+  require('../../../assets/heroes/progress (new records)/astro-boy-scene.png'),
   coolBackground,
   0.54,
 );
 const spider2099Processed = artwork(
   'spider-man',
-  require('../../../assets/heroes/completed-session-hero.png'),
+  require('../../../assets/heroes/session (completed)/spider-man-2099-lunging-cutout.png'),
   spiderTone,
   0.82,
 );
 const ironMan = artwork(
   'iron-man',
-  require('../../../assets/heroes/home-hero.png'),
+  require('../../../assets/heroes/home (main)/iron-man-repulsor-cutout.png'),
   ironManTone,
   0.86,
 );
 const astro = artwork(
   'astro-boy',
-  require('../../../assets/heroes/placements/astro-cutout.png'),
+  require('../../../assets/heroes/home (main)/astro-boy-cutout.png'),
   astroTone,
   0.78,
 );
 const batmanCape = artwork(
   'batman',
-  require('../../../assets/heroes/placements/batman-cape.jpg'),
+  require('../../../assets/heroes/home (workout card)/batman-cape-scene.jpg'),
   darkBackground,
   0.62,
 );
 const batmanCity = artwork(
   'batman',
-  require('../../../assets/heroes/placements/batman-city.jpg'),
+  require('../../../assets/heroes/plan (weekly goal)/batman-city-scene.jpg'),
   darkBackground,
   0.61,
 );
 const batmanCrouch = artwork(
   'batman',
-  require('../../../assets/heroes/placements/batman-crouch.jpg'),
+  require('../../../assets/heroes/progress (new records)/batman-crouching-scene.jpg'),
   darkBackground,
   0.62,
 );
 const ironManArmor = artwork(
   'iron-man',
-  require('../../../assets/heroes/placements/ironman-armor.jpg'),
+  require('../../../assets/heroes/plan (weekly goal)/iron-man-armor-scene.jpg'),
   darkBackground,
   0.61,
 );
 const ironManHologram = artwork(
   'iron-man',
-  require('../../../assets/heroes/placements/ironman-hologram.jpg'),
+  require('../../../assets/heroes/plan (weekly goal)/iron-man-hologram-scene.jpg'),
   coolBackground,
   0.6,
 );
 const spider = artwork(
   'spider-man',
-  require('../../../assets/heroes/placements/spider-cutout.png'),
+  require('../../../assets/heroes/home (main)/spider-man-cutout.png'),
   spiderTone,
   0.86,
 );
 const superman = artwork(
   'superman',
-  require('../../../assets/heroes/placements/superman-action.jpg'),
+  require('../../../assets/heroes/home (workout card)/superman-action-scene.jpg'),
   coolBackground,
   0.6,
 );
 const blackPantherOriginalCutout = artwork(
   'black-panther',
-  require('../../../assets/heroes/png-transparent-black-panther-iron-man-wakanda-black-widow-marvel-cinematic-universe-panther-marvel-avengers-assemble-fictional-characters-fictional-character.png'),
+  require('../../../assets/heroes/home (main)/black-panther-wakanda-cutout.png'),
   lightCutout,
   0.84,
 );
 const blackPantherOriginal = artwork(
   'black-panther',
-  require('../../../assets/heroes/png-transparent-black-panther-iron-man-wakanda-black-widow-marvel-cinematic-universe-panther-marvel-avengers-assemble-fictional-characters-fictional-character.png'),
+  require('../../../assets/heroes/home (main)/black-panther-wakanda-cutout.png'),
   lightCutout,
   0.6,
 );
 const batmanWorkout = artwork(
   'batman',
-  require('../../../assets/heroes/workout-batman.jpg'),
+  require('../../../assets/heroes/home (workout card)/batman-workout-scene.jpg'),
   pantherTone,
   0.6,
 );
@@ -332,7 +332,7 @@ export const artworkPools = {
     ironManHologramOriginal,
     ironManArmorOriginal,
     ironManBlueOriginal,
-    ironManRedOriginal,
+    flashStandingOriginal,
     omniManPunch,
     omniManStanding,
     omniManFlight,
@@ -366,7 +366,7 @@ export const artworkPools = {
     batmanCrouch,
     blackPantherWhite,
     batmanCrouchOriginal,
-    spiderRedOriginal,
+    flashRunningOriginal,
     spider2099Scene,
     blackPantherScene,
     astroScene,
@@ -404,7 +404,7 @@ export const cardArtworkFraming: ReadonlyMap<number, CardArtworkFraming> =
     [ironManArmorOriginal.source, { focusX: 0.5, focusY: 0.42 }],
     [ironManBlueOriginal.source, { focusX: 0.53, focusY: 0.4, zoom: 1.12 }],
     [
-      ironManRedOriginal.source,
+      flashStandingOriginal.source,
       { focusX: 0.55, focusY: 0.23, filters: lightFigureCard, opacity: 0.82 },
     ],
     [
@@ -421,7 +421,7 @@ export const cardArtworkFraming: ReadonlyMap<number, CardArtworkFraming> =
     [blackPantherWhite.source, { focusX: 0.5, focusY: 0.17, opacity: 0.85 }],
     [batmanCrouchOriginal.source, { focusX: 0.54, focusY: 0.32 }],
     [
-      spiderRedOriginal.source,
+      flashRunningOriginal.source,
       { focusX: 0.52, focusY: 0.3, filters: lightFigureCard, opacity: 0.82 },
     ],
     [spider2099Scene.source, { focusX: 0.52, focusY: 0.28 }],
