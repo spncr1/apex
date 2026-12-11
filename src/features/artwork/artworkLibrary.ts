@@ -38,16 +38,6 @@ const coolBackground: Filters = [
 const darkBackground: Filters = [
   { name: 'feColorMatrix', type: 'saturate', values: 0.22 },
 ];
-// Original screenshots with light backgrounds need a navy tint before card fades.
-const whiteBackdrop: Filters = [
-  {
-    name: 'feColorMatrix',
-    type: 'matrix',
-    values:
-      '0.10 0.02 0.01 0 0 0.015 0.12 0.02 0 0 0.01 0.025 0.18 0 0 0 0 0 1 0',
-  },
-];
-
 // Light, nearly white backgrounds can be made transparent for standalone figures.
 const lightCutout: Filters = [
   {
@@ -55,12 +45,6 @@ const lightCutout: Filters = [
     type: 'matrix',
     values: '1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 -5 -5 -5 11.6 0',
   },
-];
-
-// Keep white-backed figures visible in cards without a bright rectangle.
-const lightFigureCard: Filters = [
-  ...lightCutout,
-  { name: 'feColorMatrix', type: 'saturate', values: 0.5 },
 ];
 
 const artwork = (
@@ -145,37 +129,37 @@ const ironManBlueOriginal = artwork(
 const flashStandingOriginal = artwork(
   'flash',
   require('../../../assets/heroes/plan (weekly goal)/flash-standing-scene.png'),
-  whiteBackdrop,
+  coolBackground,
   0.4,
 );
 const flashRunningOriginal = artwork(
   'flash',
   require('../../../assets/heroes/progress (new records)/flash-running-scene.png'),
-  whiteBackdrop,
+  coolBackground,
   0.4,
 );
 const invinciblePose = artwork(
   'invincible',
   require('../../../assets/heroes/home (workout card)/invincible-hero-pose.png'),
-  whiteBackdrop,
+  coolBackground,
   0.42,
 );
 const invincibleFlight = artwork(
   'invincible',
   require('../../../assets/heroes/home (workout card)/invincible-flight.png'),
-  whiteBackdrop,
+  coolBackground,
   0.42,
 );
 const omniManPunch = artwork(
   'omni-man',
   require('../../../assets/heroes/plan (weekly goal)/omni-man-punch-scene.png'),
-  whiteBackdrop,
+  coolBackground,
   0.42,
 );
 const omniManStanding = artwork(
   'omni-man',
   require('../../../assets/heroes/plan (weekly goal)/omni-man-standing-scene.png'),
-  whiteBackdrop,
+  coolBackground,
   0.42,
 );
 const omniManFlight = artwork(
@@ -295,6 +279,15 @@ export const artworkPools = {
     spider2099Cutout,
     blackPantherOriginalCutout,
   ],
+  exerciseDetailHeader: [ironMan, astro, spider2099Cutout, spider2099Processed],
+  exerciseNotes: [
+    batmanCapeOriginal,
+    supermanFlyingOriginal,
+    omniManFlight,
+    ironManArmorOriginal,
+    spider2099Scene,
+    astroScene,
+  ],
   muscleGroupHeader: [
     blackPantherCutout,
     ironMan,
@@ -347,29 +340,17 @@ export const cardArtworkFraming: ReadonlyMap<number, CardArtworkFraming> =
     [ironManBlueOriginal.source, { focusX: 0.53, focusY: 0.4, zoom: 1.12 }],
     [
       flashStandingOriginal.source,
-      { focusX: 0.55, focusY: 0.23, filters: lightFigureCard, opacity: 0.82 },
+      { focusX: 0.55, focusY: 0.23, opacity: 0.82 },
     ],
-    [
-      omniManPunch.source,
-      { focusX: 0.5, focusY: 0.38, filters: lightFigureCard, opacity: 0.82 },
-    ],
-    [
-      omniManStanding.source,
-      { focusX: 0.5, focusY: 0.18, filters: lightFigureCard, opacity: 0.82 },
-    ],
-    [omniManFlight.source, { focusX: 0.54, focusY: 0.46 }],
-    [omniManFlightAlt.source, { focusX: 0.53, focusY: 0.43 }],
+    [omniManPunch.source, { focusX: 0.5, focusY: 0.38, opacity: 0.82 }],
+    [omniManStanding.source, { focusX: 0.5, focusY: 0.18, opacity: 0.82 }],
+    [omniManFlight.source, { focusX: 0.54, focusY: 0.46, opacity: 0.82 }],
+    [omniManFlightAlt.source, { focusX: 0.53, focusY: 0.43, opacity: 0.82 }],
     [blackPantherWhite.source, { focusX: 0.5, focusY: 0.17, opacity: 0.85 }],
     [batmanCrouchOriginal.source, { focusX: 0.54, focusY: 0.32 }],
-    [
-      flashRunningOriginal.source,
-      { focusX: 0.52, focusY: 0.3, filters: lightFigureCard, opacity: 0.82 },
-    ],
+    [flashRunningOriginal.source, { focusX: 0.52, focusY: 0.3, opacity: 0.82 }],
     [spider2099Scene.source, { focusX: 0.52, focusY: 0.28 }],
-    [
-      blackPantherScene.source,
-      { focusX: 0.55, focusY: 0.38, filters: lightFigureCard, opacity: 0.82 },
-    ],
+    [blackPantherScene.source, { focusX: 0.55, focusY: 0.38, opacity: 0.82 }],
     [astroScene.source, { focusX: 0.42, focusY: 0.32 }],
     [blackPantherOriginal.source, { focusX: 0.5, focusY: 0.15, opacity: 0.85 }],
     [batmanWorkout.source, { focusX: 0.63, focusY: 0.26 }],
@@ -377,14 +358,8 @@ export const cardArtworkFraming: ReadonlyMap<number, CardArtworkFraming> =
     [supermanFlyingOriginal.source, { focusX: 0.55, focusY: 0.25 }],
     [batmanShadowOriginal.source, { focusX: 0.87, focusY: 0.4 }],
     [supermanActionOriginal.source, { focusX: 0.57, focusY: 0.24 }],
-    [
-      invinciblePose.source,
-      { focusX: 0.5, focusY: 0.25, filters: lightFigureCard, opacity: 0.82 },
-    ],
-    [
-      invincibleFlight.source,
-      { focusX: 0.49, focusY: 0.42, filters: lightFigureCard, opacity: 0.82 },
-    ],
+    [invinciblePose.source, { focusX: 0.5, focusY: 0.25, opacity: 0.82 }],
+    [invincibleFlight.source, { focusX: 0.49, focusY: 0.42, opacity: 0.82 }],
   ]);
 
 export type ArtworkPlacement = keyof typeof artworkPools;

@@ -167,11 +167,6 @@ export function ExercisesScreen() {
   return (
     <ScreenFrame
       artwork={headerArtwork}
-      artworkStyle={
-        !desktop && headerArtwork?.hero === 'iron-man'
-          ? styles.ironManArtwork
-          : undefined
-      }
       eyebrow="EXERCISES"
       title="Muscle Groups"
       subtitle="Browse muscle groups and their exercises."
@@ -296,7 +291,6 @@ export function ExercisesScreen() {
 }
 
 const styles = StyleSheet.create({
-  ironManArtwork: { width: '55%', height: 220, right: -spacing.md, top: 0 },
   desktopGroupGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   desktopGroupCard: {
     width: '23%',

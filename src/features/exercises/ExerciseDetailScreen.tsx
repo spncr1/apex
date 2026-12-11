@@ -35,6 +35,9 @@ import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type { LoggedSetRow } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
+import { CardArtwork, CutoutArtwork } from '../artwork/ArtworkLayers';
+import { usePageArtwork } from '../artwork/useArtwork';
+import { useIronManArtworkSize } from '../artwork/useIronManArtworkSize';
 import { formatNumericDate } from '../home/dates';
 import { bestForHistory, loggedSetsFor } from './exerciseHistory';
 
@@ -84,6 +87,9 @@ export function ExerciseDetailScreen({
 }) {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const ironManSize = useIronManArtworkSize();
+  const { exerciseDetailHeader: headerArtwork, exerciseNotes: notesArtwork } =
+    usePageArtwork('exerciseDetail');
   const { accountId, status } = useAuth();
   const [detail, setDetail] = useState<ExerciseDetailLoad | null>(null);
   const [loading, setLoading] = useState(true);
@@ -188,25 +194,49 @@ export function ExerciseDetailScreen({
           <ActivityIndicator color={colors.accent} style={styles.loader} />
         ) : detail ? (
           <>
-            <View style={styles.eyebrowRow}>
-              <View style={styles.mark} />
-              <Text style={styles.eyebrow}>EXERCISE</Text>
-            </View>
-            <Text style={styles.title}>{detail.exercise.name}</Text>
-            <Pressable
-              style={styles.groupPill}
-              onPress={() =>
-                router.push({
-                  pathname: '/(tabs)/exercises/[id]',
-                  params: { id: detail.group.id },
-                })
-              }
-              accessibilityRole="button"
+            <View
+              style={[
+                styles.headingArea,
+                headerArtwork.hero === 'iron-man' && {
+                  minHeight: ironManSize.height,
+                },
+              ]}
             >
-              <Dumbbell color={colors.accent} size={20} />
-              <Text style={styles.groupText}>{detail.group.name}</Text>
-              <ChevronRight color={colors.textPrimary} size={20} />
-            </Pressable>
+              <CutoutArtwork
+                artwork={headerArtwork}
+                style={[
+                  styles.headerArtwork,
+                  desktop && styles.desktopHeaderArtwork,
+                  headerArtwork.hero === 'iron-man' && {
+                    right: desktop
+                      ? -spacing.lg
+                      : -(spacing.xxl + spacing.xl + spacing.lg),
+                    top: desktop ? -spacing.lg : -spacing.sm,
+                  },
+                ]}
+              />
+              <View style={styles.eyebrowRow}>
+                <View style={styles.mark} />
+                <Text style={styles.eyebrow}>EXERCISE</Text>
+              </View>
+              <Text style={[styles.title, !desktop && styles.titleWithArtwork]}>
+                {detail.exercise.name}
+              </Text>
+              <Pressable
+                style={styles.groupPill}
+                onPress={() =>
+                  router.push({
+                    pathname: '/(tabs)/exercises/[id]',
+                    params: { id: detail.group.id },
+                  })
+                }
+                accessibilityRole="button"
+              >
+                <Dumbbell color={colors.accent} size={20} />
+                <Text style={styles.groupText}>{detail.group.name}</Text>
+                <ChevronRight color={colors.textPrimary} size={20} />
+              </Pressable>
+            </View>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.stats}>
               <View style={styles.statCard}>
@@ -237,6 +267,9 @@ export function ExerciseDetailScreen({
               </View>
             </View>
             <View style={styles.notesCard}>
+              <View pointerEvents="none" style={styles.notesArtworkArea}>
+                <CardArtwork artwork={notesArtwork} placement="record" />
+              </View>
               <View style={styles.sectionHead}>
                 <FileText color={colors.accent} />
                 <Text style={styles.sectionTitle}>Exercise Notes</Text>
@@ -459,6 +492,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loader: { marginTop: spacing.xxl },
+  headingArea: { position: 'relative', minHeight: 190 },
+  headerArtwork: {
+    position: 'absolute',
+    right: -spacing.sm,
+    top: -spacing.sm,
+    width: '53%',
+    height: 190,
+  },
+  desktopHeaderArtwork: { width: 220, height: 205, right: 0 },
+  titleWithArtwork: { maxWidth: '68%' },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   mark: {
     width: 5,
@@ -520,6 +563,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   notesCard: {
+    position: 'relative',
+    overflow: 'hidden',
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderLeftWidth: 5,
@@ -528,6 +573,13 @@ const styles = StyleSheet.create({
     borderRadius: radii.lg,
     padding: spacing.lg,
     marginTop: spacing.xl,
+  },
+  notesArtworkArea: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: '100%',
+    height: 150,
   },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sectionTitle: {
@@ -550,6 +602,7 @@ const styles = StyleSheet.create({
   },
   notesInput: {
     color: colors.textPrimary,
+    backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: radii.md,

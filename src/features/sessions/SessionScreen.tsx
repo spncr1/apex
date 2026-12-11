@@ -26,6 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
 import { usePageArtwork } from '../artwork/useArtwork';
+import { useIronManArtworkSize } from '../artwork/useIronManArtworkSize';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
@@ -83,6 +84,7 @@ export function SessionScreen() {
   const { id, date } = useLocalSearchParams<{ id: string; date: string }>();
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const ironManSize = useIronManArtworkSize();
   const { accountId, status } = useAuth();
   const [loaded, setLoaded] = useState<SessionLoad | null>(null);
   const [loading, setLoading] = useState(true);
@@ -648,9 +650,28 @@ export function SessionScreen() {
           <ActivityIndicator color={colors.accent} style={styles.loader} />
         ) : (
           <>
-            <View style={showCompletedHero && styles.completedHeading}>
+            <View
+              style={[
+                showCompletedHero && styles.completedHeading,
+                showCompletedHero &&
+                  completedArtwork.hero === 'iron-man' && {
+                    minHeight: ironManSize.height,
+                  },
+              ]}
+            >
               {showCompletedHero ? (
-                <View pointerEvents="none" style={styles.completedHeroArtwork}>
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.completedHeroArtwork,
+                    completedArtwork.hero === 'iron-man' && {
+                      ...ironManSize,
+                      right: desktop
+                        ? -spacing.lg
+                        : -(spacing.xxl + spacing.xl + spacing.lg),
+                    },
+                  ]}
+                >
                   <ArtworkFilterImage
                     source={completedArtwork.source}
                     style={styles.completedHeroImage}

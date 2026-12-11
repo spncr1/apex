@@ -27,6 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
 import { CardArtwork } from '../artwork/ArtworkLayers';
+import { useIronManArtworkSize } from '../artwork/useIronManArtworkSize';
 import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
@@ -72,6 +73,7 @@ function Metric({
 export function HomeScreen() {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const ironManSize = useIronManArtworkSize();
   const { homeHero: homeArtwork, homeWorkout: workoutArtwork } =
     usePageArtwork('home');
   const { accountId, status } = useAuth();
@@ -170,7 +172,10 @@ export function HomeScreen() {
             <>
               <ArtworkFilterImage
                 source={homeArtwork.source}
-                style={styles.desktopHeroImage}
+                style={[
+                  styles.desktopHeroImage,
+                  homeArtwork.hero === 'iron-man' && ironManSize,
+                ]}
                 resizeMode="contain"
                 filters={homeArtwork.filters}
               />
@@ -207,7 +212,13 @@ export function HomeScreen() {
           {!desktop && <ApexBrand />}
           <View style={!desktop && styles.mobileGreetingArea}>
             {!desktop && (
-              <View pointerEvents="none" style={styles.mobileHeroArtwork}>
+              <View
+                pointerEvents="none"
+                style={[
+                  styles.mobileHeroArtwork,
+                  homeArtwork.hero === 'iron-man' && ironManSize,
+                ]}
+              >
                 <ArtworkFilterImage
                   source={homeArtwork.source}
                   style={styles.mobileHeroImage}

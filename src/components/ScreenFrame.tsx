@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, spacing, typography } from '../theme/tokens';
 import { CutoutArtwork } from '../features/artwork/ArtworkLayers';
 import type { ArtworkEntry } from '../features/artwork/artworkLibrary';
+import { useIronManArtworkSize } from '../features/artwork/useIronManArtworkSize';
 import { useDesktopLayout } from '../theme/useDesktopLayout';
 import { AccountButton } from './AccountButton';
 import { ApexBrand } from './ApexBrand';
@@ -32,6 +33,8 @@ export function ScreenFrame({
   children: ReactNode;
 }) {
   const desktop = useDesktopLayout();
+  const ironManSize = useIronManArtworkSize();
+  const isIronMan = artwork?.hero === 'iron-man';
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView
@@ -43,7 +46,11 @@ export function ScreenFrame({
         {!desktop && <ApexBrand />}
         <AccountButton style={styles.accountButton} />
         <View
-          style={[styles.headingArea, artwork && styles.headingAreaWithArtwork]}
+          style={[
+            styles.headingArea,
+            artwork && styles.headingAreaWithArtwork,
+            isIronMan && { minHeight: ironManSize.height },
+          ]}
         >
           {artwork ? (
             <CutoutArtwork
@@ -52,6 +59,12 @@ export function ScreenFrame({
                 styles.headerArtwork,
                 desktop && styles.desktopHeaderArtwork,
                 artworkStyle,
+                isIronMan && {
+                  right: desktop
+                    ? -spacing.lg
+                    : -(spacing.xxl + spacing.xl + spacing.lg),
+                  top: desktop ? -spacing.lg : -spacing.sm,
+                },
               ]}
             />
           ) : null}

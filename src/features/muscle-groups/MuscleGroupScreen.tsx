@@ -27,6 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AccountButton } from '../../components/AccountButton';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
 import { usePageArtwork } from '../artwork/useArtwork';
+import { useIronManArtworkSize } from '../artwork/useIronManArtworkSize';
 import {
   deleteCachedRead,
   getCachedRead,
@@ -78,6 +79,7 @@ export function MuscleGroupScreen({
 }) {
   const router = useRouter();
   const desktop = useDesktopLayout();
+  const ironManSize = useIronManArtworkSize();
   const { muscleGroupHeader: headerArtwork } = usePageArtwork('muscleGroup');
   const { accountId, status } = useAuth();
   const [data, setData] = useState<GroupData | null>(null);
@@ -796,8 +798,27 @@ export function MuscleGroupScreen({
           <ChevronLeft color={colors.textPrimary} />
           <Text style={styles.backText}>Back</Text>
         </Pressable>
-        <View style={styles.heroHeading}>
-          <CutoutArtwork artwork={headerArtwork} style={[styles.headerArtwork, desktop && styles.desktopHeaderArtwork]} />
+        <View
+          style={[
+            styles.heroHeading,
+            headerArtwork.hero === 'iron-man' && {
+              minHeight: ironManSize.height,
+            },
+          ]}
+        >
+          <CutoutArtwork
+            artwork={headerArtwork}
+            style={[
+              styles.headerArtwork,
+              desktop && styles.desktopHeaderArtwork,
+              headerArtwork.hero === 'iron-man' && {
+                right: desktop
+                  ? -spacing.lg
+                  : -(spacing.xxl + spacing.xl + spacing.lg),
+                top: desktop ? -spacing.lg : -spacing.sm,
+              },
+            ]}
+          />
           <View style={styles.eyebrowRow}>
             <View style={styles.mark} />
             <Text style={styles.eyebrow}>MUSCLE GROUP</Text>
@@ -1296,7 +1317,13 @@ const styles = StyleSheet.create({
     fontSize: typography.size.body,
   },
   heroHeading: { position: 'relative', minHeight: 145 },
-  headerArtwork: { position: 'absolute', right: 0, top: -spacing.sm, width: '42%', height: 160 },
+  headerArtwork: {
+    position: 'absolute',
+    right: 0,
+    top: -spacing.sm,
+    width: '42%',
+    height: 160,
+  },
   desktopHeaderArtwork: { width: 215, height: 185, top: -spacing.lg },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   mark: {

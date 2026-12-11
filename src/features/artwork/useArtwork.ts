@@ -12,6 +12,7 @@ const pagePlacements = {
   completedSession: ['completedSession'],
   plan: ['planHeader', 'planGoal'],
   exercises: ['exercisesHeader'],
+  exerciseDetail: ['exerciseDetailHeader', 'exerciseNotes'],
   muscleGroup: ['muscleGroupHeader'],
   progress: ['progressHeader', 'progressRecord'],
   account: ['accountStandalone'],
