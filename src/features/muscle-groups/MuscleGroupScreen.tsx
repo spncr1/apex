@@ -1,3 +1,5 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ChevronLeft,
@@ -11,11 +13,9 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -829,7 +829,7 @@ export function MuscleGroupScreen({
           <Text style={styles.notice}>Showing saved data.</Text>
         ) : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
-        {loading && !data ? <ActivityIndicator color={colors.accent} /> : null}
+        {loading && !data ? <ThunderbellLoader /> : null}
         {data ? (
           <>
             <AnatomyFigure
@@ -858,7 +858,11 @@ export function MuscleGroupScreen({
                     disabled={saving || status === 'offline'}
                     accessibilityRole="button"
                   >
-                    <Save size={18} color={colors.accent} />
+                    {saving ? (
+                      <ThunderbellLoader compact label="Saving notes" />
+                    ) : (
+                      <Save size={18} color={colors.accent} />
+                    )}
                     <Text style={styles.actionText}>Save Notes</Text>
                   </Pressable>
                 </>
@@ -1082,7 +1086,7 @@ export function MuscleGroupScreen({
                     ))}
                   </ScrollView>
                   {!classificationReady && !error ? (
-                    <ActivityIndicator color={colors.accent} />
+                    <ThunderbellLoader />
                   ) : null}
                 </>
               ) : null}
@@ -1236,6 +1240,13 @@ export function MuscleGroupScreen({
                 }
                 accessibilityRole="button"
               >
+                {saving ? (
+                  <ThunderbellLoader
+                    compact
+                    color={colors.textOnAccent}
+                    label="Saving exercise"
+                  />
+                ) : null}
                 <Text style={styles.modalSaveText}>
                   {saving
                     ? 'Saving…'
@@ -1282,6 +1293,13 @@ export function MuscleGroupScreen({
               disabled={saving || !labelName.trim()}
               accessibilityRole="button"
             >
+              {saving ? (
+                <ThunderbellLoader
+                  compact
+                  color={colors.textOnAccent}
+                  label="Saving label"
+                />
+              ) : null}
               <Text style={styles.modalSaveText}>
                 {saving ? 'Saving…' : 'Save Label'}
               </Text>
@@ -1560,6 +1578,8 @@ const styles = StyleSheet.create({
   },
   modalSave: {
     minHeight: 50,
+    flexDirection: 'row',
+    gap: spacing.sm,
     borderRadius: radii.md,
     backgroundColor: colors.accent,
     alignItems: 'center',

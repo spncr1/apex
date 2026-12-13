@@ -1,7 +1,9 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionReveal } from '../../components/MotionCollapse';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useState } from 'react';
 import {
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -49,71 +51,73 @@ export function PlanActionSheet({
             style={styles.options}
             keyboardShouldPersistTaps="handled"
           >
-            {mode === 'menu' ? (
-              <>
-                <ActionButton
-                  label="Swap with another workout"
-                  onPress={() => setMode('swap')}
-                />
-                <ActionButton
-                  label="Move to another date"
-                  onPress={() => setMode('move')}
-                />
-                <ActionButton
-                  label="Skip this workout"
-                  onPress={() => onAction({ action: 'skip' })}
-                  danger
-                />
-              </>
-            ) : null}
-            {mode === 'swap' ? (
-              <>
-                <Text style={styles.meta}>
-                  Choose a scheduled workout on another date.
-                </Text>
-                {otherPlans.length ? (
-                  otherPlans.map((other) => (
-                    <ActionButton
-                      key={other.id}
-                      label={`${other.name_snapshot} · ${formatNumericDate(other.planned_date)}`}
-                      onPress={() => onAction({ action: 'swap', other })}
-                    />
-                  ))
-                ) : (
+            <MotionReveal key={mode}>
+              {mode === 'menu' ? (
+                <>
+                  <ActionButton
+                    label="Swap with another workout"
+                    onPress={() => setMode('swap')}
+                  />
+                  <ActionButton
+                    label="Move to another date"
+                    onPress={() => setMode('move')}
+                  />
+                  <ActionButton
+                    label="Skip this workout"
+                    onPress={() => onAction({ action: 'skip' })}
+                    danger
+                  />
+                </>
+              ) : null}
+              {mode === 'swap' ? (
+                <>
                   <Text style={styles.meta}>
-                    No other scheduled workouts are available.
+                    Choose a scheduled workout on another date.
                   </Text>
-                )}
-              </>
-            ) : null}
-            {mode === 'move' ? (
-              <>
-                <Text style={styles.meta}>
-                  Destination date (DD/MM/YYYY). Occupied dates are allowed.
-                </Text>
-                <TextInput
-                  style={styles.input}
-                  value={date}
-                  onChangeText={setDate}
-                  maxLength={10}
-                  placeholder="DD/MM/YYYY"
-                  placeholderTextColor={colors.textMuted}
-                  autoCapitalize="none"
-                  accessibilityLabel="Move workout to date"
-                />
-                <ActionButton
-                  label="Move workout"
-                  disabled={
-                    !targetDate || targetDate === plan.plan.planned_date
-                  }
-                  onPress={() => {
-                    if (targetDate)
-                      onAction({ action: 'move', date: targetDate });
-                  }}
-                />
-              </>
-            ) : null}
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+                  {otherPlans.length ? (
+                    otherPlans.map((other) => (
+                      <ActionButton
+                        key={other.id}
+                        label={`${other.name_snapshot} · ${formatNumericDate(other.planned_date)}`}
+                        onPress={() => onAction({ action: 'swap', other })}
+                      />
+                    ))
+                  ) : (
+                    <Text style={styles.meta}>
+                      No other scheduled workouts are available.
+                    </Text>
+                  )}
+                </>
+              ) : null}
+              {mode === 'move' ? (
+                <>
+                  <Text style={styles.meta}>
+                    Destination date (DD/MM/YYYY). Occupied dates are allowed.
+                  </Text>
+                  <TextInput
+                    style={styles.input}
+                    value={date}
+                    onChangeText={setDate}
+                    maxLength={10}
+                    placeholder="DD/MM/YYYY"
+                    placeholderTextColor={colors.textMuted}
+                    autoCapitalize="none"
+                    accessibilityLabel="Move workout to date"
+                  />
+                  <ActionButton
+                    label="Move workout"
+                    disabled={
+                      !targetDate || targetDate === plan.plan.planned_date
+                    }
+                    onPress={() => {
+                      if (targetDate)
+                        onAction({ action: 'move', date: targetDate });
+                    }}
+                  />
+                </>
+              ) : null}
+              {error ? <Text style={styles.error}>{error}</Text> : null}
+            </MotionReveal>
           </ScrollView>
           <View style={styles.footer}>
             {mode !== 'menu' ? (
@@ -125,7 +129,18 @@ export function PlanActionSheet({
             ) : null}
             <ActionButton label="Cancel" onPress={onClose} subtle />
           </View>
-          {busy ? <Text style={styles.meta}>Saving...</Text> : null}
+          {busy ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: spacing.sm,
+              }}
+            >
+              <ThunderbellLoader compact label="Saving plan change" />
+              <Text style={styles.meta}>Saving...</Text>
+            </View>
+          ) : null}
         </View>
       </View>
     </Modal>

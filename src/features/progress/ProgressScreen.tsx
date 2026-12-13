@@ -1,3 +1,10 @@
+import {
+  MotionCollapse,
+  RotatingChevron,
+} from '../../components/MotionCollapse';
+import { AnimatedNumber } from '../../components/AnimatedProgress';
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ChevronLeft,
@@ -9,13 +16,7 @@ import {
   Trophy,
 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
@@ -31,6 +32,7 @@ import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import { useAuth } from '../auth/AuthProvider';
 import { dateKey, formatSessionDate } from '../home/dates';
+import type { ExerciseBestRow, ProgressSummary } from './progressMetrics';
 
 export function ProgressScreen() {
   const router = useRouter();
@@ -99,10 +101,8 @@ export function ProgressScreen() {
   );
   const data = result?.summary;
   const bestLimit = period === 'week' ? 3 : 5;
-  const visibleBests =
-    data?.bests.slice(0, showAllBests ? undefined : bestLimit) ?? [];
-  const visibleSessions =
-    data?.recent.slice(0, showAllSessions ? undefined : 4) ?? [];
+  const visibleBests = data?.bests.slice(0, bestLimit) ?? [];
+  const visibleSessions = data?.recent.slice(0, 4) ?? [];
   const resetOverview = () => {
     setShowAllBests(false);
     setShowAllSessions(false);
@@ -122,6 +122,68 @@ export function ProgressScreen() {
         </Text>
       </Pressable>
     ) : null;
+  const renderBest = (best: ExerciseBestRow, index: number) => (
+    <Pressable
+      key={best.exerciseId}
+      style={styles.sessionRow}
+      onPress={() =>
+        router.push({
+          pathname: '/(tabs)/progress/exercise/[id]',
+          params: { id: best.exerciseId },
+        })
+      }
+      accessibilityRole="button"
+      accessibilityLabel={'Open ' + best.name}
+    >
+      {recordArtworks[index] ? (
+        <CardArtwork artwork={recordArtworks[index]} placement="record" />
+      ) : (
+        <View pointerEvents="none" style={styles.recordPattern}>
+          <View style={styles.recordPatternStripe} />
+          <View style={styles.recordPatternStripeSecond} />
+        </View>
+      )}
+      <View style={styles.sessionText}>
+        <Text style={styles.sessionName}>{best.name}</Text>
+        <Text style={styles.sessionDate}>
+          {formatSessionDate(best.performedAt)}
+        </Text>
+      </View>
+      <Text style={styles.bestValue}>
+        {best.weightKg} kg × {best.reps} reps
+      </Text>
+      <ChevronRight color={colors.accent} size={20} />
+    </Pressable>
+  );
+  const renderSession = (item: ProgressSummary['recent'][number]) => (
+    <Pressable
+      key={item.session.id}
+      style={styles.sessionRow}
+      onPress={() =>
+        router.push({
+          pathname: '/session/[id]',
+          params: {
+            id: item.session.planned_workout_id,
+            date: item.plannedDate,
+          },
+        })
+      }
+      accessibilityRole="button"
+      accessibilityLabel={'Open ' + item.name + ' session'}
+    >
+      <View style={styles.sessionText}>
+        <Text style={styles.sessionName}>{item.name}</Text>
+        <Text style={styles.sessionDate}>
+          {formatSessionDate(
+            item.session.finished_at ?? item.session.started_at,
+          )}{' '}
+          · {item.session.status}
+        </Text>
+      </View>
+      <Text style={styles.sessionMeta}>{item.setCount} sets</Text>
+      <ChevronRight color={colors.textPrimary} size={20} />
+    </Pressable>
+  );
   return (
     <ScreenFrame
       artwork={headerArtwork}
@@ -191,26 +253,36 @@ export function ProgressScreen() {
       {result?.isCached ? (
         <Text style={styles.notice}>Showing saved data.</Text>
       ) : null}
-      {loading && !data ? <ActivityIndicator color={colors.accent} /> : null}
+      {loading && !data ? (
+        <ThunderbellLoader style={styles.loadingMark} />
+      ) : null}
       <View style={styles.grid}>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <Dumbbell color={colors.accent} size={25} />
-          <Text style={styles.value}>{data?.completedCount ?? 0}</Text>
+          <Text style={styles.value}>
+            <AnimatedNumber value={data?.completedCount ?? 0} />
+          </Text>
           <Text style={styles.label}>Completed sessions</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <Clock3 color={colors.accent} size={25} />
-          <Text style={styles.value}>{data?.activeMinutes ?? 0} min</Text>
+          <Text style={styles.value}>
+            <AnimatedNumber value={data?.activeMinutes ?? 0} suffix=" min" />
+          </Text>
           <Text style={styles.label}>Active time</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <ListChecks color={colors.accent} size={25} />
-          <Text style={styles.value}>{data?.totalExercises ?? 0}</Text>
+          <Text style={styles.value}>
+            <AnimatedNumber value={data?.totalExercises ?? 0} />
+          </Text>
           <Text style={styles.label}>Total exercises</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <Layers3 color={colors.accent} size={25} />
-          <Text style={styles.value}>{data?.loggedSets ?? 0}</Text>
+          <Text style={styles.value}>
+            <AnimatedNumber value={data?.loggedSets ?? 0} />
+          </Text>
           <Text style={styles.label}>Logged sets</Text>
         </View>
       </View>
@@ -223,42 +295,7 @@ export function ProgressScreen() {
             </Text>
           </View>
           {visibleBests.length ? (
-            visibleBests.map((best, index) => (
-              <Pressable
-                key={best.exerciseId}
-                style={styles.sessionRow}
-                onPress={() =>
-                  router.push({
-                    pathname: '/(tabs)/progress/exercise/[id]',
-                    params: { id: best.exerciseId },
-                  })
-                }
-                accessibilityRole="button"
-                accessibilityLabel={'Open ' + best.name}
-              >
-                {recordArtworks[index] ? (
-                  <CardArtwork
-                    artwork={recordArtworks[index]}
-                    placement="record"
-                  />
-                ) : (
-                  <View pointerEvents="none" style={styles.recordPattern}>
-                    <View style={styles.recordPatternStripe} />
-                    <View style={styles.recordPatternStripeSecond} />
-                  </View>
-                )}
-                <View style={styles.sessionText}>
-                  <Text style={styles.sessionName}>{best.name}</Text>
-                  <Text style={styles.sessionDate}>
-                    {formatSessionDate(best.performedAt)}
-                  </Text>
-                </View>
-                <Text style={styles.bestValue}>
-                  {best.weightKg} kg × {best.reps} reps
-                </Text>
-                <ChevronRight color={colors.accent} size={20} />
-              </Pressable>
-            ))
+            visibleBests.map(renderBest)
           ) : (
             <Text style={styles.empty}>
               {period === 'all'
@@ -266,11 +303,17 @@ export function ProgressScreen() {
                 : 'No new weight records in this period.'}
             </Text>
           )}
+          <MotionCollapse visible={showAllBests}>
+            {data?.bests
+              .slice(bestLimit)
+              .map((best, index) => renderBest(best, bestLimit + index))}
+          </MotionCollapse>
           {data && data.bests.length > bestLimit ? (
             <Pressable
               style={styles.moreButton}
               onPress={() => setShowAllBests((value) => !value)}
               accessibilityRole="button"
+              accessibilityState={{ expanded: showAllBests }}
             >
               <Text style={styles.moreText}>
                 {showAllBests
@@ -279,6 +322,11 @@ export function ProgressScreen() {
                     ? 'View all best lifts'
                     : 'View all new records'}
               </Text>
+              <RotatingChevron
+                expanded={showAllBests}
+                color={colors.accent}
+                size={18}
+              />
             </Pressable>
           ) : null}
         </View>
@@ -287,49 +335,30 @@ export function ProgressScreen() {
             Recent sessions
           </Text>
           {visibleSessions.length ? (
-            visibleSessions.map((item) => (
-              <Pressable
-                key={item.session.id}
-                style={styles.sessionRow}
-                onPress={() =>
-                  router.push({
-                    pathname: '/session/[id]',
-                    params: {
-                      id: item.session.planned_workout_id,
-                      date: item.plannedDate,
-                    },
-                  })
-                }
-                accessibilityRole="button"
-                accessibilityLabel={'Open ' + item.name + ' session'}
-              >
-                <View style={styles.sessionText}>
-                  <Text style={styles.sessionName}>{item.name}</Text>
-                  <Text style={styles.sessionDate}>
-                    {formatSessionDate(
-                      item.session.finished_at ?? item.session.started_at,
-                    )}{' '}
-                    · {item.session.status}
-                  </Text>
-                </View>
-                <Text style={styles.sessionMeta}>{item.setCount} sets</Text>
-                <ChevronRight color={colors.textPrimary} size={20} />
-              </Pressable>
-            ))
+            visibleSessions.map(renderSession)
           ) : (
             <Text style={styles.empty}>
               No finished sessions in this period.
             </Text>
           )}
+          <MotionCollapse visible={showAllSessions}>
+            {data?.recent.slice(4).map(renderSession)}
+          </MotionCollapse>
           {data && data.recent.length > 4 ? (
             <Pressable
               style={styles.moreButton}
               onPress={() => setShowAllSessions((value) => !value)}
               accessibilityRole="button"
+              accessibilityState={{ expanded: showAllSessions }}
             >
               <Text style={styles.moreText}>
                 {showAllSessions ? 'Show fewer sessions' : 'View all sessions'}
               </Text>
+              <RotatingChevron
+                expanded={showAllSessions}
+                color={colors.accent}
+                size={18}
+              />
             </Pressable>
           ) : null}
         </View>
@@ -418,6 +447,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.regular,
     marginBottom: spacing.md,
   },
+  loadingMark: { transform: [{ translateY: -spacing.xl }] },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -453,6 +483,9 @@ const styles = StyleSheet.create({
   moreButton: {
     alignSelf: 'flex-start',
     minHeight: sizing.touchTarget,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },

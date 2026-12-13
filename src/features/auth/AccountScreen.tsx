@@ -1,7 +1,9 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { ChevronLeft, LogOut } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApexBrand } from '../../components/ApexBrand';
@@ -66,17 +68,18 @@ export function AccountScreen() {
           ) : null}
 
           <Pressable
-            style={({ pressed }) => [
-              styles.signOutButton,
-              pressed && styles.pressed,
-            ]}
+            style={styles.signOutButton}
             onPress={() => void handleSignOut()}
             disabled={busy}
             accessibilityRole="button"
             accessibilityLabel="Sign out"
             accessibilityState={{ disabled: busy }}
           >
-            <LogOut size={20} color={colors.textPrimary} />
+            {busy ? (
+              <ThunderbellLoader compact label="Signing out" />
+            ) : (
+              <LogOut size={20} color={colors.textPrimary} />
+            )}
             <Text style={styles.signOutText}>
               {busy ? 'Signing out…' : 'Sign out'}
             </Text>
@@ -170,5 +173,4 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: typography.size.body,
   },
-  pressed: { opacity: 0.8 },
 });

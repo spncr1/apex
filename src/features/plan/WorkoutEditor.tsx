@@ -1,8 +1,9 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { Check, Plus, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
 import {
   Modal,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -340,6 +341,13 @@ export function WorkoutEditor({
             accessibilityRole="button"
             accessibilityLabel="Save workout"
           >
+            {saving ? (
+              <ThunderbellLoader
+                compact
+                color={colors.textOnAccent}
+                label="Saving workout"
+              />
+            ) : null}
             <Text style={styles.saveText}>
               {saving ? 'Saving…' : 'Save Workout'}
             </Text>
@@ -539,6 +547,8 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     minHeight: 52,
+    flexDirection: 'row',
+    gap: spacing.sm,
     borderRadius: radii.md,
     backgroundColor: colors.accent,
     alignItems: 'center',

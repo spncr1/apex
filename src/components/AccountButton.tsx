@@ -1,11 +1,7 @@
+import { MotionPressable as Pressable } from './MotionPressable';
 import { useRouter } from 'expo-router';
 import { UserRound } from 'lucide-react-native';
-import {
-  Pressable,
-  StyleSheet,
-  type StyleProp,
-  type ViewStyle,
-} from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radii, sizing, spacing } from '../theme/tokens';
 import { useDesktopLayout } from '../theme/useDesktopLayout';

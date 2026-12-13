@@ -1,12 +1,6 @@
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { type ReactNode, useEffect, useState } from 'react';
-import {
-  Animated,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg';
 
 import bodyPaths from '../../../assets/anatomy/realistic-paths.json';

@@ -1,3 +1,4 @@
+import { MotionPressable as Pressable } from './MotionPressable';
 import { usePathname, useRouter } from 'expo-router';
 import {
   CalendarDays,
@@ -7,7 +8,7 @@ import {
   UserRound,
   UsersRound,
 } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '../features/auth/AuthProvider';
 import { colors, radii, spacing, typography } from '../theme/tokens';

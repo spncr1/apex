@@ -1,9 +1,9 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -141,10 +141,7 @@ export function SignInScreen() {
             ) : null}
 
             <Pressable
-              style={({ pressed }) => [
-                styles.submitButton,
-                pressed && styles.pressed,
-              ]}
+              style={styles.submitButton}
               onPress={() => void submit()}
               disabled={busy || configurationMissing}
               accessibilityRole="button"
@@ -154,7 +151,7 @@ export function SignInScreen() {
               accessibilityState={{ disabled: busy || configurationMissing }}
             >
               {busy ? (
-                <ActivityIndicator color={colors.textOnAccent} />
+                <ThunderbellLoader compact label="Signing in" />
               ) : (
                 <Text style={styles.submitText}>
                   {creatingAccount ? 'Create account' : 'Sign in'}
@@ -253,7 +250,6 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: typography.size.body,
   },
-  pressed: { opacity: 0.8 },
   modeButton: {
     minHeight: sizing.touchTarget,
     alignItems: 'center',

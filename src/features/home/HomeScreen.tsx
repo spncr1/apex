@@ -1,3 +1,9 @@
+import {
+  AnimatedNumber,
+  AnimatedProgressFill,
+} from '../../components/AnimatedProgress';
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   CalendarDays,
@@ -14,9 +20,7 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Modal,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -56,15 +60,19 @@ function Metric({
   icon: Icon,
   value,
   label,
+  format,
 }: {
   icon: typeof Dumbbell;
-  value: string;
+  value: number;
   label: string;
+  format?: (value: number) => string;
 }) {
   return (
     <View style={styles.metric}>
       <Icon size={22} color={colors.accent} />
-      <Text style={styles.metricValue}>{value}</Text>
+      <Text style={styles.metricValue}>
+        <AnimatedNumber value={value} format={format} />
+      </Text>
       <Text style={styles.metricLabel}>{label}</Text>
     </View>
   );
@@ -394,7 +402,12 @@ export function HomeScreen() {
                     : `${visiblePlans.length} workouts planned`
                   : 'No workout planned'}
               </Text>
-              <Text style={styles.todayDetail}>
+              <Text
+                style={[
+                  styles.todayDetail,
+                  !visiblePlans?.length && styles.todayDetailEmpty,
+                ]}
+              >
                 {visiblePlans?.length === 1
                   ? `${data?.exerciseCountByPlan[visiblePlans[0].id] ?? 0} exercises`
                   : visiblePlans?.length
@@ -456,33 +469,40 @@ export function HomeScreen() {
                   'Set a goal in Plan'
                 ) : (
                   <>
-                    <Text style={styles.accentText}>{completed}</Text> / {goal}
+                    <Text style={styles.accentText}>
+                      <AnimatedNumber value={completed} />
+                    </Text>{' '}
+                    / {goal}
                   </>
                 )}
               </Text>
             </View>
             <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { width: `${progress}%` }]} />
+              <AnimatedProgressFill
+                style={styles.progressFill}
+                progress={progress}
+              />
             </View>
             <View style={styles.metricsRow}>
               <Metric
                 icon={Dumbbell}
-                value={String(completed)}
+                value={completed}
                 label="Completed sessions"
               />
               <Metric
                 icon={Clock3}
-                value={formatDuration(data?.activeMinutes ?? 0)}
+                value={data?.activeMinutes ?? 0}
+                format={formatDuration}
                 label="Active time"
               />
               <Metric
                 icon={ListChecks}
-                value={String(data?.totalExercises ?? 0)}
+                value={data?.totalExercises ?? 0}
                 label="Total exercises"
               />
               <Metric
                 icon={Layers3}
-                value={String(data?.loggedSets ?? 0)}
+                value={data?.loggedSets ?? 0}
                 label="Logged sets"
               />
             </View>
@@ -497,7 +517,7 @@ export function HomeScreen() {
             </View>
           </View>
           {loading && !data ? (
-            <ActivityIndicator color={colors.accent} style={styles.loader} />
+            <ThunderbellLoader style={styles.loader} />
           ) : data?.recent.length ? (
             data.recent.map((item) => (
               <Pressable
@@ -797,6 +817,7 @@ const styles = StyleSheet.create({
     fontSize: typography.size.body,
     marginBottom: spacing.lg,
   },
+  todayDetailEmpty: { marginTop: spacing.xl },
   primaryButton: {
     minHeight: 56,
     borderRadius: radii.md,

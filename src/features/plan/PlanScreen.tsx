@@ -1,3 +1,5 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import {
@@ -10,10 +12,8 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -285,9 +285,7 @@ export function PlanScreen() {
         <Text style={styles.notice}>Showing saved data.</Text>
       ) : null}
       {actionError ? <Text style={styles.error}>{actionError}</Text> : null}
-      {loading && !snapshot ? (
-        <ActivityIndicator color={colors.accent} />
-      ) : null}
+      {loading && !snapshot ? <ThunderbellLoader /> : null}
       {!loading && !snapshot && !result?.error ? (
         <Text style={styles.notice}>No saved plan is available offline.</Text>
       ) : null}
@@ -323,6 +321,13 @@ export function PlanScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Save weekly goal"
               >
+                {busy ? (
+                  <ThunderbellLoader
+                    compact
+                    color={colors.textOnAccent}
+                    label="Saving goal"
+                  />
+                ) : null}
                 <Text style={styles.smallButtonText}>Save</Text>
               </Pressable>
             </View>
@@ -419,7 +424,9 @@ export function PlanScreen() {
                         accessibilityLabel={`Add workout on ${formatDay(day)}`}
                       >
                         <Plus size={16} color={colors.accent} />
-                        <Text style={styles.addDayText}>Add workout</Text>
+                        <Text style={styles.addDayText} numberOfLines={1}>
+                          Add workout
+                        </Text>
                       </Pressable>
                     </View>
                     {dayPlans.length ? (
@@ -768,6 +775,7 @@ const styles = StyleSheet.create({
   },
   addDayButton: {
     minHeight: sizing.touchTarget,
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

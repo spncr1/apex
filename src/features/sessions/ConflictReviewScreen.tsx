@@ -1,20 +1,13 @@
+import {
+  MotionCollapse,
+  RotatingChevron,
+} from '../../components/MotionCollapse';
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
-import {
-  ArrowLeft,
-  ChevronDown,
-  ChevronUp,
-  GitCompareArrows,
-} from 'lucide-react-native';
+import { ArrowLeft, GitCompareArrows } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
 import {
@@ -183,7 +176,10 @@ export function ConflictReviewScreen() {
           Reconnect to choose a version. Saved copies are still available below.
         </Text>
       ) : null}
-      {loading ? <ActivityIndicator color={colors.accent} /> : null}
+      {loading ? <ThunderbellLoader /> : null}
+      {busy ? (
+        <ThunderbellLoader compact label="Saving conflict choice" />
+      ) : null}
       {!loading && !reviews.length ? (
         <Text style={styles.meta}>No session conflicts.</Text>
       ) : null}
@@ -237,25 +233,29 @@ export function ConflictReviewScreen() {
               {formatNumericDate(review.createdAt)} ·{' '}
               {review.choice === 'local' ? 'Synced copy' : 'Device copy'}
             </Text>
-            {expanded === review.conflictId ? (
-              <ChevronUp color={colors.accent} />
-            ) : (
-              <ChevronDown color={colors.accent} />
-            )}
+            <RotatingChevron
+              expanded={expanded === review.conflictId}
+              color={colors.accent}
+            />
           </Pressable>
-          {expanded === review.conflictId && review.rejectedSnapshot ? (
-            <>
-              <Version title="Saved copy" snapshot={review.rejectedSnapshot} />
-              <Pressable
-                style={[styles.restore, (busy || offline) && styles.disabled]}
-                disabled={busy || offline}
-                onPress={() => void restore(review)}
-                accessibilityRole="button"
-              >
-                <Text style={styles.restoreText}>Restore this copy</Text>
-              </Pressable>
-            </>
-          ) : null}
+          <MotionCollapse visible={expanded === review.conflictId}>
+            {review.rejectedSnapshot ? (
+              <>
+                <Version
+                  title="Saved copy"
+                  snapshot={review.rejectedSnapshot}
+                />
+                <Pressable
+                  style={[styles.restore, (busy || offline) && styles.disabled]}
+                  disabled={busy || offline}
+                  onPress={() => void restore(review)}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.restoreText}>Restore this copy</Text>
+                </Pressable>
+              </>
+            ) : null}
+          </MotionCollapse>
         </View>
       ))}
     </ScreenFrame>

@@ -1,10 +1,14 @@
+import {
+  MotionCollapse,
+  RotatingChevron,
+} from '../../components/MotionCollapse';
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
   ArrowLeft,
   CalendarDays,
-  ChevronDown,
   ChevronRight,
-  ChevronUp,
   Dumbbell,
   FileText,
   History,
@@ -13,15 +17,7 @@ import {
   X,
 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AccountButton } from '../../components/AccountButton';
@@ -155,7 +151,94 @@ export function ExerciseDetailScreen({
 
   const best = detail ? bestForHistory(detail.history) : null;
   const last = detail?.history[0];
-  const shown = all ? detail?.history : detail?.history.slice(0, 3);
+
+  const renderHistoryEntry = (
+    item: ExerciseDetailLoad['history'][number],
+    exerciseIdForHistory: string,
+  ) => (
+    <View key={item.session.id} style={styles.historyEntry}>
+      <Pressable
+        onPress={() =>
+          setExpanded(expanded === item.session.id ? null : item.session.id)
+        }
+        style={styles.historyHeader}
+        accessibilityRole="button"
+        accessibilityState={{
+          expanded: expanded === item.session.id,
+        }}
+      >
+        <Dumbbell color={colors.accent} size={22} />
+        <Text style={styles.historyTitle} numberOfLines={2}>
+          {`${item.workoutName} (${displayDate(
+            item.session.finished_at ?? item.session.started_at,
+          )})`}
+        </Text>
+        <RotatingChevron expanded={expanded === item.session.id} />
+      </Pressable>
+      <MotionCollapse visible={expanded === item.session.id}>
+        <View style={styles.historyBody}>
+          {item.syncState === 'pending' ? (
+            <Text style={styles.muted}>Waiting to sync</Text>
+          ) : null}
+          <SetTable sets={item.sets} />
+          <Pressable
+            style={styles.sessionLink}
+            onPress={() =>
+              router.push({
+                pathname: '/session/[id]',
+                params: {
+                  id: item.session.planned_workout_id,
+                  date: item.plannedDate,
+                },
+              })
+            }
+            accessibilityRole="button"
+          >
+            <Text style={styles.link}>Open Session</Text>
+            <ChevronRight color={colors.accent} size={18} />
+          </Pressable>
+          {item.previousVersions.length ? (
+            <>
+              <Pressable
+                style={styles.versionButton}
+                onPress={() =>
+                  setVersions(
+                    versions === item.session.id ? null : item.session.id,
+                  )
+                }
+                accessibilityRole="button"
+              >
+                <Text style={styles.muted}>
+                  Earlier saved versions ({item.previousVersions.length})
+                </Text>
+                <RotatingChevron
+                  expanded={versions === item.session.id}
+                  color={colors.textMuted}
+                  size={18}
+                />
+              </Pressable>
+              <MotionCollapse visible={versions === item.session.id}>
+                {item.previousVersions.map((version) => (
+                  <View key={version.id} style={styles.version}>
+                    <Text style={styles.versionTitle}>
+                      Version {version.revision} ·{' '}
+                      {displayDate(version.saved_at)}
+                    </Text>
+                    <SetTable
+                      sets={loggedSetsFor(
+                        version.snapshot,
+                        exerciseIdForHistory,
+                      )}
+                    />
+                  </View>
+                ))}
+              </MotionCollapse>
+            </>
+          ) : null}
+        </View>
+      </MotionCollapse>
+    </View>
+  );
 
   function goBack() {
     if (router.canGoBack()) {
@@ -191,7 +274,7 @@ export function ExerciseDetailScreen({
           <AccountButton />
         </View>
         {loading ? (
-          <ActivityIndicator color={colors.accent} style={styles.loader} />
+          <ThunderbellLoader style={styles.loader} />
         ) : detail ? (
           <>
             <View
@@ -318,7 +401,15 @@ export function ExerciseDetailScreen({
                       style={[styles.smallButton, styles.saveButton]}
                       accessibilityRole="button"
                     >
-                      <Save color={colors.textOnAccent} size={18} />
+                      {saving ? (
+                        <ThunderbellLoader
+                          compact
+                          color={colors.textOnAccent}
+                          label="Saving notes"
+                        />
+                      ) : (
+                        <Save color={colors.textOnAccent} size={18} />
+                      )}
                       <Text style={styles.saveText}>
                         {saving ? 'Saving…' : 'Save'}
                       </Text>
@@ -345,113 +436,36 @@ export function ExerciseDetailScreen({
                     onPress={() => setAll(!all)}
                     style={styles.seeAll}
                     accessibilityRole="button"
+                    accessibilityState={{ expanded: all }}
                   >
                     <Text style={styles.link}>
                       {all ? 'Show Less' : 'See All'}
                     </Text>
-                    <ChevronRight color={colors.accent} size={18} />
+                    <RotatingChevron
+                      expanded={all}
+                      color={colors.accent}
+                      size={18}
+                    />
                   </Pressable>
                 ) : null}
               </View>
               {!detail.history.length ? (
                 <Text style={styles.muted}>No logged performances yet.</Text>
               ) : (
-                shown?.map((item) => (
-                  <View key={item.session.id} style={styles.historyEntry}>
-                    <Pressable
-                      onPress={() =>
-                        setExpanded(
-                          expanded === item.session.id ? null : item.session.id,
-                        )
-                      }
-                      style={styles.historyHeader}
-                      accessibilityRole="button"
-                      accessibilityState={{
-                        expanded: expanded === item.session.id,
-                      }}
-                    >
-                      <Dumbbell color={colors.accent} size={22} />
-                      <Text style={styles.historyTitle} numberOfLines={2}>
-                        {`${item.workoutName} (${displayDate(
-                          item.session.finished_at ?? item.session.started_at,
-                        )})`}
-                      </Text>
-                      {expanded === item.session.id ? (
-                        <ChevronUp color={colors.textPrimary} />
-                      ) : (
-                        <ChevronDown color={colors.textPrimary} />
+                <>
+                  {detail.history
+                    .slice(0, 3)
+                    .map((item) =>
+                      renderHistoryEntry(item, detail.exercise.id),
+                    )}
+                  <MotionCollapse visible={all}>
+                    {detail.history
+                      .slice(3)
+                      .map((item) =>
+                        renderHistoryEntry(item, detail.exercise.id),
                       )}
-                    </Pressable>
-                    {expanded === item.session.id ? (
-                      <View style={styles.historyBody}>
-                        {item.syncState === 'pending' ? (
-                          <Text style={styles.muted}>Waiting to sync</Text>
-                        ) : null}
-                        <SetTable sets={item.sets} />
-                        <Pressable
-                          style={styles.sessionLink}
-                          onPress={() =>
-                            router.push({
-                              pathname: '/session/[id]',
-                              params: {
-                                id: item.session.planned_workout_id,
-                                date: item.plannedDate,
-                              },
-                            })
-                          }
-                          accessibilityRole="button"
-                        >
-                          <Text style={styles.link}>Open Session</Text>
-                          <ChevronRight color={colors.accent} size={18} />
-                        </Pressable>
-                        {item.previousVersions.length ? (
-                          <>
-                            <Pressable
-                              style={styles.versionButton}
-                              onPress={() =>
-                                setVersions(
-                                  versions === item.session.id
-                                    ? null
-                                    : item.session.id,
-                                )
-                              }
-                              accessibilityRole="button"
-                            >
-                              <Text style={styles.muted}>
-                                Earlier saved versions (
-                                {item.previousVersions.length})
-                              </Text>
-                              {versions === item.session.id ? (
-                                <ChevronUp color={colors.textMuted} size={18} />
-                              ) : (
-                                <ChevronDown
-                                  color={colors.textMuted}
-                                  size={18}
-                                />
-                              )}
-                            </Pressable>
-                            {versions === item.session.id
-                              ? item.previousVersions.map((version) => (
-                                  <View key={version.id} style={styles.version}>
-                                    <Text style={styles.versionTitle}>
-                                      Version {version.revision} ·{' '}
-                                      {displayDate(version.saved_at)}
-                                    </Text>
-                                    <SetTable
-                                      sets={loggedSetsFor(
-                                        version.snapshot,
-                                        detail.exercise.id,
-                                      )}
-                                    />
-                                  </View>
-                                ))
-                              : null}
-                          </>
-                        ) : null}
-                      </View>
-                    ) : null}
-                  </View>
-                ))
+                  </MotionCollapse>
+                </>
               )}
             </View>
           </>

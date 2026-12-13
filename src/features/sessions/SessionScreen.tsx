@@ -1,3 +1,6 @@
+import { CompletionCelebration } from '../../components/CompletionCelebration';
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ArrowLeft,
@@ -11,11 +14,9 @@ import {
 } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -89,6 +90,9 @@ export function SessionScreen() {
   const [loaded, setLoaded] = useState<SessionLoad | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [completionKind, setCompletionKind] = useState<
+    'completed' | 'partial' | null
+  >(null);
   const [message, setMessage] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState<{
     exerciseId: string | null;
@@ -416,14 +420,20 @@ export function SessionScreen() {
       next.session.status === 'partial'
         ? 'This will be partial because at least one exercise has no logged working set.'
         : 'Your logged workout will be marked complete.';
+    const commitFinish = async () => {
+      const saved = await act(() => next, true);
+      if (saved)
+        setCompletionKind(
+          next.session.status === 'partial' ? 'partial' : 'completed',
+        );
+    };
     if (Platform.OS === 'web') {
-      if (window.confirm(`Finish session?\n\n${detail}`))
-        void act(() => next, true);
+      if (window.confirm(`Finish session?\n\n${detail}`)) void commitFinish();
       return;
     }
     Alert.alert('Finish session?', detail, [
       { text: 'Keep logging', style: 'cancel' },
-      { text: 'Finish', onPress: () => void act(() => next, true) },
+      { text: 'Finish', onPress: () => void commitFinish() },
     ]);
   }
 
@@ -647,7 +657,7 @@ export function SessionScreen() {
           <AccountButton style={styles.accountButton} />
         </View>
         {loading ? (
-          <ActivityIndicator color={colors.accent} style={styles.loader} />
+          <ThunderbellLoader style={styles.loader} />
         ) : (
           <>
             <View
@@ -1037,9 +1047,9 @@ export function SessionScreen() {
                             <Text style={styles.removeText}>Remove Set</Text>
                           </Pressable>
                           <Pressable
-                            style={({ pressed }) => [
+                            style={[
                               styles.saveSetButton,
-                              (pressed || savingExerciseId === exercise.id) &&
+                              savingExerciseId === exercise.id &&
                                 styles.savePressed,
                             ]}
                             disabled={busy}
@@ -1047,6 +1057,13 @@ export function SessionScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Save session entries"
                           >
+                            {savingExerciseId === exercise.id ? (
+                              <ThunderbellLoader
+                                compact
+                                color={colors.textOnAccent}
+                                label="Saving sets"
+                              />
+                            ) : null}
                             <Text style={styles.saveSetText}>
                               {savingExerciseId === exercise.id
                                 ? 'Saving…'
@@ -1072,15 +1089,20 @@ export function SessionScreen() {
             ) : null}
             {editable ? (
               <Pressable
-                style={({ pressed }) => [
-                  styles.finish,
-                  (pressed || savingEdits) && styles.savePressed,
-                ]}
+                style={[styles.finish, savingEdits && styles.savePressed]}
                 disabled={busy}
                 onPress={editing ? () => void saveEdits() : finish}
                 accessibilityRole="button"
               >
-                <CheckCircle2 color={colors.textOnAccent} size={27} />
+                {busy ? (
+                  <ThunderbellLoader
+                    compact
+                    color={colors.textOnAccent}
+                    label="Saving session"
+                  />
+                ) : (
+                  <CheckCircle2 color={colors.textOnAccent} size={27} />
+                )}
                 <Text style={styles.finishText}>
                   {savingEdits
                     ? 'Saving…'
@@ -1148,6 +1170,12 @@ export function SessionScreen() {
           </View>
         </View>
       </Modal>
+      {completionKind ? (
+        <CompletionCelebration
+          partial={completionKind === 'partial'}
+          onDone={() => setCompletionKind(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -1488,6 +1516,8 @@ const styles = StyleSheet.create({
   removeText: { color: colors.danger, fontFamily: typography.family.semibold },
   saveSetButton: {
     minHeight: sizing.touchTarget,
+    flexDirection: 'row',
+    gap: spacing.xs,
     minWidth: 60,
     marginLeft: 'auto',
     paddingHorizontal: spacing.sm,

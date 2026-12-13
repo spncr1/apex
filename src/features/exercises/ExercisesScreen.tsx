@@ -1,15 +1,9 @@
+import { ThunderbellLoader } from '../../components/ThunderbellLoader';
+import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ChevronRight, Dumbbell, Plus, Search, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
@@ -204,7 +198,7 @@ export function ExercisesScreen() {
         <Text style={styles.notice}>Showing saved exercises.</Text>
       ) : null}
       {error ? <Text style={styles.notice}>{error}</Text> : null}
-      {loading && !catalog ? <ActivityIndicator color={colors.accent} /> : null}
+      {loading && !catalog ? <ThunderbellLoader /> : null}
       {!loading && !groups.length ? (
         <Text style={styles.empty}>
           {query ? 'No matching muscle groups.' : 'No muscle groups yet.'}
@@ -281,6 +275,13 @@ export function ExercisesScreen() {
               accessibilityRole="button"
               accessibilityLabel="Save entry"
             >
+              {saving ? (
+                <ThunderbellLoader
+                  compact
+                  color={colors.textOnAccent}
+                  label="Saving group"
+                />
+              ) : null}
               <Text style={styles.saveText}>{saving ? 'Saving…' : 'Save'}</Text>
             </Pressable>
           </View>
@@ -437,6 +438,8 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     minHeight: 50,
+    flexDirection: 'row',
+    gap: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.accent,

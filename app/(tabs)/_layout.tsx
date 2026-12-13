@@ -19,8 +19,10 @@ export default function TabLayout() {
       backBehavior="history"
       screenOptions={{
         headerShown: false,
+        animation: 'fade',
         tabBarStyle: desktop ? styles.desktopBar : styles.bar,
         tabBarItemStyle: desktop ? undefined : styles.item,
+        tabBarIconStyle: desktop ? undefined : styles.icon,
         tabBarLabelStyle: styles.label,
         tabBarActiveTintColor: colors.textOnAccent,
         tabBarInactiveTintColor: colors.textPrimary,
@@ -28,6 +30,7 @@ export default function TabLayout() {
         tabBarButton: (props) => (
           <PlatformPressable
             {...props}
+            pressOpacity={0.88}
             hoverEffect={
               props['aria-selected']
                 ? undefined
@@ -107,9 +110,11 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.xs,
     marginVertical: spacing.xs,
   },
+  icon: { transform: [{ translateY: spacing.sm }] },
   label: {
     fontFamily: typography.family.semibold,
     fontSize: 11,
     marginBottom: spacing.xs,
+    transform: [{ translateY: spacing.sm }],
   },
 });
