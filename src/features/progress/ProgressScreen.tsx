@@ -260,28 +260,28 @@ export function ProgressScreen() {
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <Dumbbell color={colors.accent} size={25} />
           <Text style={styles.value}>
-            <AnimatedNumber value={data?.completedCount ?? 0} />
+            <AnimatedNumber value={data?.completedCount} />
           </Text>
           <Text style={styles.label}>Completed sessions</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <Clock3 color={colors.accent} size={25} />
           <Text style={styles.value}>
-            <AnimatedNumber value={data?.activeMinutes ?? 0} suffix=" min" />
+            <AnimatedNumber value={data?.activeMinutes} suffix=" min" />
           </Text>
           <Text style={styles.label}>Active time</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <ListChecks color={colors.accent} size={25} />
           <Text style={styles.value}>
-            <AnimatedNumber value={data?.totalExercises ?? 0} />
+            <AnimatedNumber value={data?.totalExercises} />
           </Text>
           <Text style={styles.label}>Total exercises</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
           <Layers3 color={colors.accent} size={25} />
           <Text style={styles.value}>
-            <AnimatedNumber value={data?.loggedSets ?? 0} />
+            <AnimatedNumber value={data?.loggedSets} />
           </Text>
           <Text style={styles.label}>Logged sets</Text>
         </View>

@@ -8,7 +8,7 @@ export function AnimatedNumber({
   suffix = '',
   format,
 }: {
-  value: number;
+  value: number | undefined;
   suffix?: string;
   format?: (value: number) => string;
 }) {
@@ -23,11 +23,19 @@ export function AnimatedNumber({
   }, [animated]);
 
   useEffect(() => {
-    Animated.timing(animated, {
+    if (value === undefined) {
+      animated.stopAnimation();
+      animated.setValue(0);
+      return;
+    }
+
+    const animation = Animated.timing(animated, {
       toValue: value,
       duration: motion.progressMs,
       useNativeDriver: false,
-    }).start();
+    });
+    animation.start();
+    return () => animation.stop();
   }, [animated, value]);
 
   return (

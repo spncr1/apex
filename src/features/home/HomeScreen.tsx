@@ -63,7 +63,7 @@ function Metric({
   format,
 }: {
   icon: typeof Dumbbell;
-  value: number;
+  value: number | undefined;
   label: string;
   format?: (value: number) => string;
 }) {
@@ -486,23 +486,23 @@ export function HomeScreen() {
             <View style={styles.metricsRow}>
               <Metric
                 icon={Dumbbell}
-                value={completed}
+                value={data?.completedCount}
                 label="Completed sessions"
               />
               <Metric
                 icon={Clock3}
-                value={data?.activeMinutes ?? 0}
+                value={data?.activeMinutes}
                 format={formatDuration}
                 label="Active time"
               />
               <Metric
                 icon={ListChecks}
-                value={data?.totalExercises ?? 0}
+                value={data?.totalExercises}
                 label="Total exercises"
               />
               <Metric
                 icon={Layers3}
-                value={data?.loggedSets ?? 0}
+                value={data?.loggedSets}
                 label="Logged sets"
               />
             </View>

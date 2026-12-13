@@ -367,7 +367,7 @@ export function ExerciseDetailScreen({
                     accessibilityRole="button"
                     accessibilityLabel="Edit exercise notes"
                   >
-                    <Pencil color={colors.textPrimary} size={20} />
+                    <Pencil color={colors.accent} size={20} />
                   </Pressable>
                 ) : null}
               </View>
