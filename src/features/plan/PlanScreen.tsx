@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { CardArtwork } from '../artwork/ArtworkLayers';
 import {
@@ -294,6 +295,7 @@ export function PlanScreen() {
         <>
           <View style={styles.goalCard}>
             <CardArtwork artwork={goalArtwork} placement="goal" />
+            <ElectricFrame variant="feature" />
             <View style={styles.sectionHeading}>
               <CalendarDays size={23} color={colors.accent} />
               <Text style={styles.sectionTitle}>Weekly Goal</Text>
@@ -320,6 +322,7 @@ export function PlanScreen() {
                 onPress={() => void updateGoal()}
                 accessibilityRole="button"
                 accessibilityLabel="Save weekly goal"
+                electricFlash
               >
                 {busy ? (
                   <ThunderbellLoader
@@ -339,6 +342,7 @@ export function PlanScreen() {
               onPress={() => setWeekOffset((value) => value - 1)}
               accessibilityRole="button"
               accessibilityLabel="Previous week"
+              electricFlash
             >
               <ChevronLeft color={colors.textPrimary} />
             </Pressable>
@@ -348,6 +352,7 @@ export function PlanScreen() {
               onPress={() => setWeekOffset((value) => value + 1)}
               accessibilityRole="button"
               accessibilityLabel="Next week"
+              electricFlash
             >
               <ChevronRight color={colors.textPrimary} />
             </Pressable>
@@ -376,7 +381,9 @@ export function PlanScreen() {
                         selected: selectedDayIndex === index,
                       }}
                       accessibilityLabel={`Show ${formatDay(day)} workouts`}
+                      electricFlash
                     >
+                      <ElectricFrame active={selectedDayIndex === index} />
                       <Text style={styles.desktopDayTitle}>
                         {formatDay(day)}
                       </Text>
@@ -422,6 +429,7 @@ export function PlanScreen() {
                         }}
                         accessibilityRole="button"
                         accessibilityLabel={`Add workout on ${formatDay(day)}`}
+                        electricFlash
                       >
                         <Plus size={16} color={colors.accent} />
                         <Text style={styles.addDayText} numberOfLines={1}>
@@ -433,6 +441,7 @@ export function PlanScreen() {
                       dayPlans.map((detail) => (
                         <View key={detail.plan.id}>
                           <View style={styles.workoutRow}>
+                            <ElectricFrame />
                             <Dumbbell size={22} color={colors.accent} />
                             <View style={styles.workoutText}>
                               <Text style={styles.workoutName}>
@@ -603,11 +612,12 @@ const styles = StyleSheet.create({
   desktopDayList: { width: 260, gap: spacing.sm },
   desktopDayDetails: { flex: 1, minWidth: 0 },
   desktopDayButton: {
+    position: 'relative',
     minHeight: 64,
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
   },
   desktopDaySelected: { borderColor: colors.accent, borderLeftWidth: 5 },
@@ -660,7 +670,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 5,
     borderLeftColor: colors.accent,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     marginBottom: spacing.xl,
@@ -792,7 +802,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     marginBottom: spacing.sm,
   },

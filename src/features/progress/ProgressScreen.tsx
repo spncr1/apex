@@ -19,6 +19,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { progressRecordAlternates } from '../artwork/artworkLibrary';
 import { CardArtwork } from '../artwork/ArtworkLayers';
@@ -143,6 +144,7 @@ export function ProgressScreen() {
           <View style={styles.recordPatternStripeSecond} />
         </View>
       )}
+      <ElectricFrame />
       <View style={styles.sessionText}>
         <Text style={styles.sessionName}>{best.name}</Text>
         <Text style={styles.sessionDate}>
@@ -171,6 +173,7 @@ export function ProgressScreen() {
       accessibilityRole="button"
       accessibilityLabel={'Open ' + item.name + ' session'}
     >
+      <ElectricFrame />
       <View style={styles.sessionText}>
         <Text style={styles.sessionName}>{item.name}</Text>
         <Text style={styles.sessionDate}>
@@ -258,6 +261,7 @@ export function ProgressScreen() {
       ) : null}
       <View style={styles.grid}>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
+          <ElectricFrame />
           <Dumbbell color={colors.accent} size={25} />
           <Text style={styles.value}>
             <AnimatedNumber value={data?.completedCount} />
@@ -265,6 +269,7 @@ export function ProgressScreen() {
           <Text style={styles.label}>Completed sessions</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
+          <ElectricFrame />
           <Clock3 color={colors.accent} size={25} />
           <Text style={styles.value}>
             <AnimatedNumber value={data?.activeMinutes} suffix=" min" />
@@ -272,6 +277,7 @@ export function ProgressScreen() {
           <Text style={styles.label}>Active time</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
+          <ElectricFrame />
           <ListChecks color={colors.accent} size={25} />
           <Text style={styles.value}>
             <AnimatedNumber value={data?.totalExercises} />
@@ -279,6 +285,7 @@ export function ProgressScreen() {
           <Text style={styles.label}>Total exercises</Text>
         </View>
         <View style={[styles.metric, desktop && styles.desktopMetric]}>
+          <ElectricFrame />
           <Layers3 color={colors.accent} size={25} />
           <Text style={styles.value}>
             <AnimatedNumber value={data?.loggedSets} />
@@ -455,11 +462,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   metric: {
+    position: 'relative',
     width: '47%',
     minHeight: 136,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     gap: spacing.xs,
@@ -524,7 +532,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
     padding: spacing.lg,
     backgroundColor: colors.surface,
     marginBottom: spacing.sm,

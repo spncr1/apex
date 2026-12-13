@@ -24,6 +24,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
 import { usePageArtwork } from '../artwork/useArtwork';
@@ -644,6 +646,7 @@ export function SessionScreen() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
+        <ElectricAtmosphere />
         <View style={styles.top}>
           <Pressable
             onPress={leaveSession}
@@ -755,6 +758,7 @@ export function SessionScreen() {
               </Text>
             ) : null}
             <View style={styles.timerCard}>
+              <ElectricFrame variant="feature" />
               <View style={styles.timerLine}>
                 <Clock3 color={colors.accent} size={26} />
                 <Text style={styles.timer}>
@@ -824,6 +828,7 @@ export function SessionScreen() {
             {snapshot ? (
               <>
                 <View style={styles.commentsCard}>
+                  <ElectricFrame variant="feature" />
                   <Text style={styles.sectionTitle}>Workout Comments</Text>
                   <TextInput
                     multiline
@@ -1225,7 +1230,11 @@ const styles = StyleSheet.create({
   },
   completedHeroImage: { width: '100%', height: '100%', opacity: 0.78 },
   completedHeroFade: { ...StyleSheet.absoluteFill },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  content: {
+    position: 'relative',
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+  },
   desktopContent: {
     width: '100%',
     maxWidth: 1220,
@@ -1264,7 +1273,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     padding: spacing.lg,
     marginTop: spacing.xl,
     gap: spacing.md,
@@ -1300,7 +1309,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderLeftWidth: 5,
     borderLeftColor: colors.accent,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     padding: spacing.lg,
     marginTop: spacing.lg,
   },

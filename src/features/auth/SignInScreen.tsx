@@ -11,6 +11,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
+import { ElectricFrame } from '../../components/ElectricFrame';
 
 import { ApexBrand } from '../../components/ApexBrand';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
@@ -78,6 +80,7 @@ export function SignInScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
+          <ElectricAtmosphere />
           <ApexBrand />
 
           <Text style={styles.heading}>
@@ -90,6 +93,7 @@ export function SignInScreen() {
           </Text>
 
           <View style={styles.card}>
+            <ElectricFrame variant="feature" />
             <Text style={styles.label}>Email</Text>
             <TextInput
               style={styles.input}
@@ -149,6 +153,7 @@ export function SignInScreen() {
                 creatingAccount ? 'Create account' : 'Sign in'
               }
               accessibilityState={{ disabled: busy || configurationMissing }}
+              electricFlash
             >
               {busy ? (
                 <ThunderbellLoader compact label="Signing in" />
@@ -183,6 +188,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   keyboardArea: { flex: 1 },
   content: {
+    position: 'relative',
     flexGrow: 1,
     padding: spacing.xl,
     paddingTop: spacing.lg,
@@ -201,7 +207,7 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: spacing.xl,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

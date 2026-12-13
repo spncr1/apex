@@ -11,6 +11,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ElectricFrame } from '../../components/ElectricFrame';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 
 import type { ExerciseRow } from '../../types/database';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
@@ -195,6 +197,7 @@ export function WorkoutEditor({
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
+          <ElectricAtmosphere />
           <Text style={styles.label}>Workout name</Text>
           <TextInput
             value={name}
@@ -227,6 +230,7 @@ export function WorkoutEditor({
           </View>
           {exercises.map((exercise) => (
             <View key={exercise.exercise_id} style={styles.exerciseCard}>
+              <ElectricFrame />
               <View style={styles.exerciseHeading}>
                 <Pressable
                   style={styles.exerciseNameLink}
@@ -427,7 +431,11 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: 19,
   },
-  content: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  content: {
+    position: 'relative',
+    padding: spacing.lg,
+    paddingBottom: spacing.xxl,
+  },
   label: {
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,
@@ -480,7 +488,7 @@ const styles = StyleSheet.create({
   exerciseCard: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.md,
     marginBottom: spacing.md,

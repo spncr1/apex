@@ -6,6 +6,7 @@ import { useCallback, useState } from 'react';
 import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { getCachedRead, saveCachedRead } from '../sessions/sessionStore';
 import { supabase } from '../../services/supabase';
@@ -221,7 +222,9 @@ export function ExercisesScreen() {
               onPress={() => router.push(`/(tabs)/exercises/${group.id}`)}
               accessibilityRole="button"
               accessibilityLabel={`Open ${group.name} muscle group`}
+              electricFlash
             >
+              <ElectricFrame />
               <Dumbbell size={25} color={colors.accent} />
               <Text
                 style={[styles.groupName, desktop && styles.desktopGroupName]}
@@ -373,7 +376,7 @@ const styles = StyleSheet.create({
     minHeight: 58,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.md,
     marginBottom: spacing.sm,

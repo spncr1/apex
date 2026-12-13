@@ -16,6 +16,7 @@ import { useIronManArtworkSize } from '../features/artwork/useIronManArtworkSize
 import { useDesktopLayout } from '../theme/useDesktopLayout';
 import { AccountButton } from './AccountButton';
 import { ApexBrand } from './ApexBrand';
+import { ElectricAtmosphere } from './ElectricAtmosphere';
 
 export function ScreenFrame({
   eyebrow,
@@ -43,6 +44,7 @@ export function ScreenFrame({
           desktop && styles.desktopContent,
         ]}
       >
+        <ElectricAtmosphere />
         {!desktop && <ApexBrand />}
         <AccountButton style={styles.accountButton} />
         <View
@@ -90,6 +92,7 @@ export function ScreenFrame({
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
   content: {
+    position: 'relative',
     width: '100%',
     padding: spacing.lg,
     paddingTop: spacing.sm,

@@ -36,6 +36,8 @@ import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { useAuth } from '../auth/AuthProvider';
 import { loadHome, type HomeLoadResult } from '../../services/homeRepository';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
@@ -175,6 +177,7 @@ export function HomeScreen() {
           />
         }
       >
+        <ElectricAtmosphere />
         <View style={[styles.heroArea, desktop && styles.desktopHeroArea]}>
           {desktop && (
             <>
@@ -391,6 +394,7 @@ export function HomeScreen() {
             style={[styles.todayCard, desktop && styles.desktopSummaryCard]}
           >
             <CardArtwork artwork={workoutArtwork} placement="workout" />
+            <ElectricFrame variant="feature" />
             <View style={styles.todayContent}>
               <Text style={styles.eyebrow}>
                 {weekOffset === 0 ? 'TODAY’S WORKOUT' : 'THIS WEEK’S WORKOUTS'}
@@ -442,6 +446,7 @@ export function HomeScreen() {
                     ? 'Open workout session'
                     : 'Open workout plan'
                 }
+                electricFlash
               >
                 <CalendarDays size={23} color={colors.textOnAccent} />
                 <Text style={styles.primaryButtonText}>
@@ -459,6 +464,7 @@ export function HomeScreen() {
           </View>
 
           <View style={[styles.goalCard, desktop && styles.desktopSummaryCard]}>
+            <ElectricFrame variant="feature" />
             <View style={styles.sectionHeading}>
               <View style={styles.sectionHeadingLeft}>
                 <Target size={27} color={colors.accent} />
@@ -510,6 +516,7 @@ export function HomeScreen() {
         </View>
 
         <View style={styles.recentCard}>
+          <ElectricFrame variant="feature" />
           <View style={styles.sectionHeading}>
             <View style={styles.sectionHeadingLeft}>
               <Clock3 size={27} color={colors.accent} />
@@ -537,6 +544,7 @@ export function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${item.name} session`}
               >
+                <ElectricFrame />
                 <View
                   style={[
                     styles.recentStatus,
@@ -638,7 +646,11 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: spacing.lg, paddingBottom: 120 },
+  content: {
+    position: 'relative',
+    paddingHorizontal: spacing.lg,
+    paddingBottom: 120,
+  },
   desktopContent: {
     width: '100%',
     maxWidth: 1220,
@@ -789,7 +801,7 @@ const styles = StyleSheet.create({
   },
   todayCard: {
     minHeight: 218,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     borderLeftWidth: 7,
@@ -833,7 +845,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   goalCard: {
-    borderRadius: radii.lg,
+    position: 'relative',
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
@@ -888,17 +901,19 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   recentCard: {
-    borderRadius: radii.lg,
+    position: 'relative',
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.lg,
   },
   recentRow: {
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,

@@ -1,4 +1,5 @@
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg';
@@ -535,6 +536,7 @@ function AnatomyContent({
 
   return (
     <View style={styles.card}>
+      <ElectricFrame variant="feature" />
       <View
         style={[styles.anatomyHeader, desktop && styles.anatomyHeaderDesktop]}
       >
@@ -753,7 +755,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.md,
     marginBottom: spacing.xl,

@@ -10,6 +10,7 @@ import { useCallback, useState } from 'react';
 import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import {
   loadConflictReviews,
   resolveConflict,
@@ -185,6 +186,7 @@ export function ConflictReviewScreen() {
       ) : null}
       {pending.map((review) => (
         <View key={review.conflictId} style={styles.card}>
+          <ElectricFrame variant="feature" />
           <View style={styles.heading}>
             <GitCompareArrows color={colors.accent} />
             <Text style={styles.headingText}>Needs your choice</Text>
@@ -219,6 +221,7 @@ export function ConflictReviewScreen() {
       ) : null}
       {resolved.map((review) => (
         <View key={review.conflictId} style={styles.card}>
+          <ElectricFrame variant="feature" />
           <Pressable
             style={styles.heading}
             onPress={() =>
@@ -281,7 +284,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },

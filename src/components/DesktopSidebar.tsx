@@ -13,6 +13,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../features/auth/AuthProvider';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 import { ApexLogo } from './ApexLogo';
+import { ElectricFrame } from './ElectricFrame';
 
 const links = [
   { label: 'Home', path: '/', icon: House },
@@ -49,7 +50,9 @@ export function DesktopSidebar() {
               accessibilityRole="link"
               accessibilityState={{ selected }}
               accessibilityLabel={label}
+              electricFlash
             >
+              <ElectricFrame active={selected} />
               <Icon
                 size={23}
                 color={selected ? colors.textOnAccent : colors.textPrimary}
@@ -70,7 +73,9 @@ export function DesktopSidebar() {
         ]}
         accessibilityRole="button"
         accessibilityLabel="Open account"
+        electricFlash
       >
+        <ElectricFrame />
         <View style={styles.profileIcon}>
           <UserRound size={22} color={colors.textPrimary} />
         </View>
@@ -87,6 +92,7 @@ export function DesktopSidebar() {
 
 const styles = StyleSheet.create({
   sidebar: {
+    position: 'relative',
     width: 236,
     flexShrink: 0,
     backgroundColor: colors.surface,
@@ -104,7 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.md,
+    borderRadius: radii.sm,
   },
   selected: { backgroundColor: colors.accent },
   hovered: { backgroundColor: colors.surfaceElevated },

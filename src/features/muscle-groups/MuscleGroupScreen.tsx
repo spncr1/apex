@@ -23,6 +23,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
+import { ElectricFrame } from '../../components/ElectricFrame';
 
 import { AccountButton } from '../../components/AccountButton';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
@@ -784,6 +786,7 @@ export function MuscleGroupScreen({
           desktop && styles.desktopContent,
         ]}
       >
+        <ElectricAtmosphere />
         <AccountButton style={styles.accountButton} />
         <Pressable
           style={styles.back}
@@ -840,6 +843,7 @@ export function MuscleGroupScreen({
               onHoverSubdivision={setHoveredSubdivision}
             />
             <View style={styles.notesCard}>
+              <ElectricFrame variant="feature" />
               <Text style={styles.sectionTitle}>Muscle Group Notes</Text>
               {editingNotes ? (
                 <>
@@ -1313,7 +1317,12 @@ export function MuscleGroupScreen({
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  content: { width: '100%', padding: spacing.lg, paddingBottom: 100 },
+  content: {
+    position: 'relative',
+    width: '100%',
+    padding: spacing.lg,
+    paddingBottom: 100,
+  },
   desktopContent: {
     maxWidth: 1220,
     alignSelf: 'center',
@@ -1379,7 +1388,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 5,
     borderLeftColor: colors.accent,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     marginBottom: spacing.xl,

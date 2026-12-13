@@ -19,6 +19,8 @@ import {
 import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
+import { ElectricFrame } from '../../components/ElectricFrame';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
@@ -261,6 +263,7 @@ export function ExerciseDetailScreen({
         ]}
         keyboardShouldPersistTaps="handled"
       >
+        <ElectricAtmosphere />
         <View style={styles.top}>
           <Pressable
             onPress={goBack}
@@ -323,6 +326,7 @@ export function ExerciseDetailScreen({
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={styles.stats}>
               <View style={styles.statCard}>
+                <ElectricFrame />
                 <Dumbbell color={colors.accent} size={28} />
                 <Text style={styles.statTitle}>Best Weight</Text>
                 <Text style={styles.statValue}>
@@ -335,6 +339,7 @@ export function ExerciseDetailScreen({
                 </Text>
               </View>
               <View style={styles.statCard}>
+                <ElectricFrame />
                 <CalendarDays color={colors.accent} size={28} />
                 <Text style={styles.statTitle}>Last Worked</Text>
                 <Text style={styles.statValue}>
@@ -353,6 +358,7 @@ export function ExerciseDetailScreen({
               <View pointerEvents="none" style={styles.notesArtworkArea}>
                 <CardArtwork artwork={notesArtwork} placement="record" />
               </View>
+              <ElectricFrame variant="feature" />
               <View style={styles.sectionHead}>
                 <FileText color={colors.accent} />
                 <Text style={styles.sectionTitle}>Exercise Notes</Text>
@@ -428,6 +434,7 @@ export function ExerciseDetailScreen({
               ) : null}
             </View>
             <View style={styles.historyCard}>
+              <ElectricFrame variant="feature" />
               <View style={styles.sectionHead}>
                 <History color={colors.accent} />
                 <Text style={styles.sectionTitle}>Session History</Text>
@@ -479,7 +486,12 @@ export function ExerciseDetailScreen({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: 80 },
+  content: {
+    position: 'relative',
+    padding: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: 80,
+  },
   desktopContent: {
     width: '100%',
     maxWidth: 1220,
@@ -558,7 +570,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     padding: spacing.md,
     gap: spacing.xs,
   },
@@ -584,7 +596,7 @@ const styles = StyleSheet.create({
     borderLeftWidth: 5,
     borderLeftColor: colors.accent,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     padding: spacing.lg,
     marginTop: spacing.xl,
   },
@@ -655,7 +667,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     padding: spacing.md,
     marginTop: spacing.lg,
   },

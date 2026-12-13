@@ -7,6 +7,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ApexBrand } from '../../components/ApexBrand';
+import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
@@ -38,6 +40,7 @@ export function AccountScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={[styles.content, desktop && styles.desktopContent]}>
+        <ElectricAtmosphere />
         <Pressable
           onPress={() =>
             router.canGoBack() ? router.back() : router.replace('/(tabs)')
@@ -52,6 +55,7 @@ export function AccountScreen() {
         <ApexBrand />
 
         <View style={styles.card}>
+          <ElectricFrame variant="feature" />
           <Text style={styles.heading}>
             {status === 'offline' ? 'You’re offline.' : 'You’re signed in.'}
           </Text>
@@ -101,7 +105,12 @@ export function AccountScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.background },
-  content: { flex: 1, padding: spacing.xl, paddingTop: spacing.lg },
+  content: {
+    position: 'relative',
+    flex: 1,
+    padding: spacing.xl,
+    paddingTop: spacing.lg,
+  },
   desktopContent: {
     width: '100%',
     maxWidth: 760,
@@ -133,7 +142,7 @@ const styles = StyleSheet.create({
   standaloneArtwork: { width: '100%', maxWidth: 360, height: 420 },
   desktopStandaloneArtwork: { maxWidth: 420, height: 500 },
   card: {
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,

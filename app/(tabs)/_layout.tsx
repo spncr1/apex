@@ -11,6 +11,7 @@ import { PlatformPressable } from 'expo-router/build/react-navigation/elements';
 
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 import { useDesktopLayout } from '../../src/theme/useDesktopLayout';
+import { ElectricNavigationFrame } from '../../src/components/ElectricNavigationFrame';
 
 export default function TabLayout() {
   const desktop = useDesktopLayout();
@@ -21,6 +22,7 @@ export default function TabLayout() {
         headerShown: false,
         animation: 'fade',
         tabBarStyle: desktop ? styles.desktopBar : styles.bar,
+        tabBarBackground: () => <ElectricNavigationFrame />,
         tabBarItemStyle: desktop ? undefined : styles.item,
         tabBarIconStyle: desktop ? undefined : styles.icon,
         tabBarLabelStyle: styles.label,
@@ -100,7 +102,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radii.lg,
+    borderRadius: radii.sm,
     backgroundColor: colors.background,
     position: 'absolute',
   },

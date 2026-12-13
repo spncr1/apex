@@ -5,6 +5,7 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, radii, sizing, spacing } from '../theme/tokens';
 import { useDesktopLayout } from '../theme/useDesktopLayout';
+import { ElectricFrame } from './ElectricFrame';
 
 export function AccountButton({ style }: { style?: StyleProp<ViewStyle> }) {
   const router = useRouter();
@@ -17,7 +18,9 @@ export function AccountButton({ style }: { style?: StyleProp<ViewStyle> }) {
       style={[styles.accountButton, style]}
       accessibilityRole="button"
       accessibilityLabel="Open account"
+      electricFlash
     >
+      <ElectricFrame />
       <UserRound size={24} color={colors.textPrimary} />
     </Pressable>
   );

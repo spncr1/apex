@@ -10,6 +10,9 @@ export const colors = {
   warning: '#F59E0B',
   danger: '#EF4444',
   textOnAccent: '#0B1220',
+  electricLine: 'rgba(250, 204, 21, 0.72)',
+  electricGlow: 'rgba(250, 204, 21, 0.22)',
+  electricSeam: 'rgba(148, 163, 184, 0.28)',
   modalBackdrop: 'rgba(0,0,0,0.7)',
 } as const;
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   Animated,
   Pressable as NativePressable,
   StyleSheet,
@@ -7,6 +8,7 @@ import {
 } from 'react-native';
 
 import { motion } from '../theme/motion';
+import { ElectricFrame } from './ElectricFrame';
 
 const AnimatedPressable = Animated.createAnimatedComponent(NativePressable);
 
@@ -17,9 +19,13 @@ export function MotionPressable({
   onPressIn,
   onPressOut,
   disabled,
+  electricFlash = false,
+  children,
   ...props
-}: PressableProps) {
+}: PressableProps & { electricFlash?: boolean }) {
   const [brightness] = useState(() => new Animated.Value(1));
+  const [flash] = useState(() => new Animated.Value(0));
+  const [reduceMotion, setReduceMotion] = useState(false);
   const hovered = useRef(false);
   const pressed = useRef(false);
   const [hoveredState, setHoveredState] = useState(false);
@@ -28,6 +34,16 @@ export function MotionPressable({
   useEffect(() => {
     if (disabled) brightness.setValue(1);
   }, [brightness, disabled]);
+
+  useEffect(() => {
+    if (!electricFlash) return;
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion);
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      setReduceMotion,
+    );
+    return () => subscription.remove();
+  }, [electricFlash]);
 
   const changeBrightness = (target: number) => {
     Animated.timing(brightness, {
@@ -65,6 +81,15 @@ export function MotionPressable({
         pressed.current = true;
         setPressedState(true);
         if (!disabled) changeBrightness(0.88);
+        if (electricFlash && !disabled && !reduceMotion) {
+          flash.stopAnimation();
+          flash.setValue(1);
+          Animated.timing(flash, {
+            toValue: 0,
+            duration: motion.electricFlashMs,
+            useNativeDriver: true,
+          }).start();
+        }
         onPressIn?.(event);
       }}
       onPressOut={(event) => {
@@ -82,6 +107,18 @@ export function MotionPressable({
               : brightness,
         },
       ]}
-    />
+    >
+      {typeof children === 'function'
+        ? children({ pressed: pressedState, hovered: hoveredState })
+        : children}
+      {electricFlash ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { opacity: flash }]}
+        >
+          <ElectricFrame active />
+        </Animated.View>
+      ) : null}
+    </AnimatedPressable>
   );
 }

@@ -1,6 +1,7 @@
 import { ThunderbellLoader } from '../../components/ThunderbellLoader';
 import { MotionReveal } from '../../components/MotionCollapse';
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
+import { ElectricFrame } from '../../components/ElectricFrame';
 import { useState } from 'react';
 import {
   Modal,
@@ -43,6 +44,7 @@ export function PlanActionSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.panel}>
+          <ElectricFrame variant="feature" />
           <Text style={styles.title}>{plan.plan.name_snapshot}</Text>
           <Text style={styles.meta}>
             {formatNumericDate(plan.plan.planned_date)} · Dated workout
