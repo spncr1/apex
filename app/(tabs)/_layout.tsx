@@ -9,7 +9,8 @@ import {
 import { StyleSheet } from 'react-native';
 import { PlatformPressable } from 'expo-router/build/react-navigation/elements';
 
-import { colors, radii, spacing, typography } from '../../src/theme/tokens';
+import { ChamferedFill } from '../../src/components/ChamferedFill';
+import { colors, spacing, typography } from '../../src/theme/tokens';
 import { useDesktopLayout } from '../../src/theme/useDesktopLayout';
 import { ElectricNavigationFrame } from '../../src/components/ElectricNavigationFrame';
 
@@ -28,18 +29,24 @@ export default function TabLayout() {
         tabBarLabelStyle: styles.label,
         tabBarActiveTintColor: colors.textOnAccent,
         tabBarInactiveTintColor: colors.textPrimary,
-        tabBarActiveBackgroundColor: colors.accent,
-        tabBarButton: (props) => (
-          <PlatformPressable
-            {...props}
-            pressOpacity={0.88}
-            hoverEffect={
-              props['aria-selected']
-                ? undefined
-                : { color: colors.surfaceElevated, hoverOpacity: 1 }
-            }
-          />
-        ),
+        tabBarButton: (props) => {
+          const selected = props['aria-selected'] === true;
+          return (
+            <PlatformPressable
+              {...props}
+              style={[props.style, styles.tabButton]}
+              pressOpacity={0.88}
+              hoverEffect={
+                selected
+                  ? undefined
+                  : { color: colors.surfaceElevated, hoverOpacity: 1 }
+              }
+            >
+              {selected ? <ChamferedFill /> : null}
+              {props.children}
+            </PlatformPressable>
+          );
+        },
         tabBarHideOnKeyboard: true,
         sceneStyle: { backgroundColor: colors.background },
       }}
@@ -99,19 +106,14 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     paddingTop: spacing.xs,
     paddingBottom: spacing.xs,
-    borderTopWidth: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
+    borderTopWidth: 0,
     backgroundColor: colors.background,
-    position: 'absolute',
   },
   item: {
-    borderRadius: radii.lg,
-    overflow: 'hidden',
     marginHorizontal: spacing.xs,
     marginVertical: spacing.xs,
   },
+  tabButton: { borderRadius: 0 },
   icon: { transform: [{ translateY: spacing.sm }] },
   label: {
     fontFamily: typography.family.semibold,

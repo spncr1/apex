@@ -26,6 +26,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
 import { usePageArtwork } from '../artwork/useArtwork';
@@ -778,6 +779,7 @@ export function SessionScreen() {
                   }
                   accessibilityRole="button"
                 >
+                  <ChamferedFill tone="accent" />
                   <Play color={colors.textOnAccent} />
                   <Text style={styles.primaryText}>Start</Text>
                 </Pressable>
@@ -795,6 +797,7 @@ export function SessionScreen() {
                   }
                   accessibilityRole="button"
                 >
+                  <ChamferedFill tone="accent" />
                   {running ? (
                     <Pause color={colors.textOnAccent} />
                   ) : (
@@ -1062,6 +1065,7 @@ export function SessionScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Save session entries"
                           >
+                            <ChamferedFill tone="accent" />
                             {savingExerciseId === exercise.id ? (
                               <ThunderbellLoader
                                 compact
@@ -1099,6 +1103,7 @@ export function SessionScreen() {
                 onPress={editing ? () => void saveEdits() : finish}
                 accessibilityRole="button"
               >
+                <ChamferedFill tone="accent" />
                 {busy ? (
                   <ThunderbellLoader
                     compact
@@ -1128,6 +1133,10 @@ export function SessionScreen() {
       >
         <View style={styles.pickerBackdrop}>
           <View style={styles.pickerCard}>
+            <ElectricFrame
+              variant="feature"
+              cutoutColor={colors.modalBackdrop}
+            />
             <View style={styles.pickerHeader}>
               <Text style={styles.sectionTitle}>
                 {exercisePicker?.kind === 'replace'
@@ -1270,10 +1279,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.regular,
   },
   timerCard: {
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
-    borderRadius: radii.sm,
     padding: spacing.lg,
     marginTop: spacing.xl,
     gap: spacing.md,
@@ -1291,8 +1297,7 @@ const styles = StyleSheet.create({
   },
   primary: {
     minHeight: 54,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
+    backgroundColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1305,11 +1310,6 @@ const styles = StyleSheet.create({
   },
   commentsCard: {
     backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderLeftWidth: 5,
-    borderLeftColor: colors.accent,
-    borderRadius: radii.sm,
     padding: spacing.lg,
     marginTop: spacing.lg,
   },
@@ -1370,8 +1370,6 @@ const styles = StyleSheet.create({
   pickerCard: {
     maxHeight: '75%',
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
     padding: spacing.lg,
   },
   pickerHeader: {
@@ -1530,8 +1528,7 @@ const styles = StyleSheet.create({
     minWidth: 60,
     marginLeft: 'auto',
     paddingHorizontal: spacing.sm,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1547,8 +1544,7 @@ const styles = StyleSheet.create({
   },
   finish: {
     minHeight: 58,
-    backgroundColor: colors.accent,
-    borderRadius: radii.lg,
+    backgroundColor: 'transparent',
     marginTop: spacing.xl,
     flexDirection: 'row',
     justifyContent: 'center',

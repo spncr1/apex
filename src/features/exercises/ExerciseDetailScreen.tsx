@@ -21,6 +21,8 @@ import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ElectricAccentMark } from '../../components/ElectricAccentMark';
+import { ChamferedFill } from '../../components/ChamferedFill';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
@@ -159,6 +161,7 @@ export function ExerciseDetailScreen({
     exerciseIdForHistory: string,
   ) => (
     <View key={item.session.id} style={styles.historyEntry}>
+      <ElectricFrame />
       <Pressable
         onPress={() =>
           setExpanded(expanded === item.session.id ? null : item.session.id)
@@ -283,6 +286,7 @@ export function ExerciseDetailScreen({
             <View
               style={[
                 styles.headingArea,
+                desktop && styles.desktopHeadingArea,
                 headerArtwork.hero === 'iron-man' && {
                   minHeight: ironManSize.height,
                 },
@@ -302,7 +306,7 @@ export function ExerciseDetailScreen({
                 ]}
               />
               <View style={styles.eyebrowRow}>
-                <View style={styles.mark} />
+                <ElectricAccentMark />
                 <Text style={styles.eyebrow}>EXERCISE</Text>
               </View>
               <Text style={[styles.title, !desktop && styles.titleWithArtwork]}>
@@ -407,6 +411,7 @@ export function ExerciseDetailScreen({
                       style={[styles.smallButton, styles.saveButton]}
                       accessibilityRole="button"
                     >
+                      <ChamferedFill tone="accent" />
                       {saving ? (
                         <ThunderbellLoader
                           compact
@@ -502,7 +507,6 @@ const styles = StyleSheet.create({
   },
   top: {
     alignItems: 'center',
-    marginBottom: spacing.sm,
   },
   back: {
     position: 'absolute',
@@ -518,7 +522,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loader: { marginTop: spacing.xxl },
-  headingArea: { position: 'relative', minHeight: 190 },
+  headingArea: { position: 'relative', minHeight: 170 },
+  desktopHeadingArea: { minHeight: 205 },
   headerArtwork: {
     position: 'absolute',
     right: -spacing.sm,
@@ -529,12 +534,6 @@ const styles = StyleSheet.create({
   desktopHeaderArtwork: { width: 220, height: 205, right: 0 },
   titleWithArtwork: { maxWidth: '68%' },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  mark: {
-    width: 5,
-    height: 23,
-    borderRadius: 3,
-    backgroundColor: colors.accent,
-  },
   eyebrow: {
     color: colors.textMuted,
     fontFamily: typography.family.semibold,
@@ -563,14 +562,11 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
   },
   error: { color: colors.warning, marginTop: spacing.md },
-  stats: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.xxl },
+  stats: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
   statCard: {
     flex: 1,
     minWidth: 0,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     padding: spacing.md,
     gap: spacing.xs,
   },
@@ -592,13 +588,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     overflow: 'hidden',
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderLeftWidth: 5,
-    borderLeftColor: colors.accent,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     padding: spacing.lg,
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   notesArtworkArea: {
     position: 'absolute',
@@ -658,16 +649,13 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,
   },
-  saveButton: { backgroundColor: colors.accent, borderColor: colors.accent },
+  saveButton: { backgroundColor: 'transparent', borderColor: 'transparent' },
   saveText: {
     color: colors.textOnAccent,
     fontFamily: typography.family.semibold,
   },
   historyCard: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     padding: spacing.md,
     marginTop: spacing.lg,
   },
@@ -683,9 +671,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   historyEntry: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     marginTop: spacing.md,
     overflow: 'hidden',
   },

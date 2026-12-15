@@ -26,19 +26,6 @@ export function ElectricAtmosphere() {
           fill="none"
           opacity={0.48}
         />
-        <Path
-          d="M 398 348 L 370 376 L 374 382 L 346 401 L 342 398 L 318 429 L 309 424 L 280 451 L 265 449 L 240 479"
-          stroke={colors.electricGlow}
-          strokeWidth={5}
-          fill="none"
-        />
-        <Path
-          d="M 398 348 L 370 376 L 374 382 L 346 401 L 342 398 L 318 429 L 309 424 L 280 451 L 265 449 L 240 479 M 318 429 L 332 432 L 344 421 M 280 451 L 277 471 L 265 485"
-          stroke={colors.electricLine}
-          strokeWidth={0.8}
-          fill="none"
-          opacity={0.42}
-        />
       </Svg>
     </View>
   );

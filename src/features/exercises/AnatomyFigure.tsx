@@ -1,5 +1,7 @@
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ElectricAccentMark } from '../../components/ElectricAccentMark';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { ClipPath, Defs, Image as SvgImage, Path } from 'react-native-svg';
@@ -456,13 +458,11 @@ export function AnatomyFigure({
   subdivisions,
   selectedSubdivisionId,
   onSelectSubdivision,
-  onHoverSubdivision,
 }: {
   groupName: string;
   subdivisions: MuscleSubdivisionRow[];
   selectedSubdivisionId: string | null;
   onSelectSubdivision: (id: string | null) => void;
-  onHoverSubdivision?: (id: string | null) => void;
 }) {
   return (
     <AnatomyContent
@@ -471,7 +471,6 @@ export function AnatomyFigure({
       subdivisions={subdivisions}
       selectedSubdivisionId={selectedSubdivisionId}
       onSelectSubdivision={onSelectSubdivision}
-      onHoverSubdivision={onHoverSubdivision}
     />
   );
 }
@@ -481,18 +480,21 @@ function AnatomyContent({
   subdivisions,
   selectedSubdivisionId,
   onSelectSubdivision,
-  onHoverSubdivision,
 }: {
   groupName: string;
   subdivisions: MuscleSubdivisionRow[];
   selectedSubdivisionId: string | null;
   onSelectSubdivision: (id: string | null) => void;
-  onHoverSubdivision?: (id: string | null) => void;
 }) {
   const desktop = useDesktopLayout();
   const region = anatomyRegionFor(groupName);
   const [viewChoice, setViewChoice] = useState<BodyView | null>(null);
-  const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
+  const [hoveredPart, setHoveredPart] = useState<{
+    id: string;
+    selection: string | null;
+  } | null>(null);
+  const hoveredPartId =
+    hoveredPart?.selection === selectedSubdivisionId ? hoveredPart?.id : null;
   const selectedView = (['front', 'back'] as const).find((candidate) => {
     if (!region?.[candidate] || !selectedSubdivisionId) return false;
     return [
@@ -518,13 +520,11 @@ function AnatomyContent({
   const groupParts = region[view]?.parts ?? [];
   const visiblePaths = paths.filter((part) => groupParts.includes(part.id));
   const viewBox = region[view]?.focus ?? bodyPaths.viewBoxes[view];
-  const activePart =
-    visiblePaths.find((part) => part.id === hoveredPartId) ??
-    visiblePaths.find(
-      (part) =>
-        pathIds.get(part.id) === selectedSubdivisionId && selectedSubdivisionId,
-    ) ??
-    null;
+  const activePart = selectedSubdivisionId
+    ? (visiblePaths.find(
+        (part) => pathIds.get(part.id) === selectedSubdivisionId,
+      ) ?? null)
+    : (visiblePaths.find((part) => part.id === hoveredPartId) ?? null);
   const activeSubdivisionId = activePart ? pathIds.get(activePart.id) : null;
   const activeLabel = activePart
     ? (partLabels[activePart.id as RegionKey] ??
@@ -541,13 +541,8 @@ function AnatomyContent({
         style={[styles.anatomyHeader, desktop && styles.anatomyHeaderDesktop]}
       >
         {activeLabel ? (
-          <>
-            <View
-              style={[
-                styles.anatomyHeaderMark,
-                desktop && styles.anatomyHeaderMarkDesktop,
-              ]}
-            />
+          <View style={styles.anatomyHeaderLabel}>
+            <ElectricAccentMark />
             <Text
               style={[
                 styles.anatomyHeaderText,
@@ -557,7 +552,7 @@ function AnatomyContent({
             >
               {activeLabel}
             </Text>
-          </>
+          </View>
         ) : null}
       </View>
       {region.front && region.back ? (
@@ -568,18 +563,15 @@ function AnatomyContent({
                 key={option}
                 onPress={() => {
                   setViewChoice(option);
-                  setHoveredPartId(null);
-                  onHoverSubdivision?.(null);
+                  setHoveredPart(null);
                   if (selectedSubdivisionId) onSelectSubdivision(null);
                 }}
-                style={[
-                  styles.control,
-                  view === option && styles.controlActive,
-                ]}
+                style={[styles.control]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: view === option }}
                 accessibilityLabel={'Show ' + option + ' anatomy'}
               >
+                <ChamferedFill tone={view === option ? 'accent' : 'surface'} />
                 <Text
                   style={[
                     styles.controlText,
@@ -624,7 +616,7 @@ function AnatomyContent({
             const subdivisionId = pathIds.get(part.id);
             const selected =
               subdivisionId === selectedSubdivisionId && !!subdivisionId;
-            const hovered = part.id === hoveredPartId;
+            const hovered = !selectedSubdivisionId && part.id === hoveredPartId;
             return (
               <SvgImage
                 key={'light-' + part.id}
@@ -652,17 +644,18 @@ function AnatomyContent({
             const selected =
               subdivisionId !== undefined &&
               subdivisionId === selectedSubdivisionId;
-            const hovered = part.id === hoveredPartId;
+            const hovered = !selectedSubdivisionId && part.id === hoveredPartId;
             const hoverProps =
               Platform.OS === 'web'
                 ? {
                     onMouseEnter: () => {
-                      setHoveredPartId(part.id);
-                      onHoverSubdivision?.(subdivisionId ?? null);
+                      setHoveredPart({
+                        id: part.id,
+                        selection: selectedSubdivisionId,
+                      });
                     },
                     onMouseLeave: () => {
-                      setHoveredPartId(null);
-                      onHoverSubdivision?.(null);
+                      setHoveredPart(null);
                     },
                   }
                 : {};
@@ -693,7 +686,7 @@ function AnatomyContent({
             const selected =
               !!selectedSubdivisionId &&
               pathIds.get(part.id) === selectedSubdivisionId;
-            const hovered = part.id === hoveredPartId;
+            const hovered = !selectedSubdivisionId && part.id === hoveredPartId;
             if (!selected && !hovered) return null;
             return (
               <Path
@@ -714,12 +707,13 @@ function AnatomyContent({
               Platform.OS === 'web'
                 ? {
                     onMouseEnter: () => {
-                      setHoveredPartId(part.id);
-                      onHoverSubdivision?.(subdivisionId ?? null);
+                      setHoveredPart({
+                        id: part.id,
+                        selection: selectedSubdivisionId,
+                      });
                     },
                     onMouseLeave: () => {
-                      setHoveredPartId(null);
-                      onHoverSubdivision?.(null);
+                      setHoveredPart(null);
                     },
                   }
                 : {};
@@ -753,9 +747,6 @@ const styles = StyleSheet.create({
     width: '100%',
     minWidth: 0,
     alignItems: 'center',
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.md,
     marginBottom: spacing.xl,
@@ -771,19 +762,15 @@ const styles = StyleSheet.create({
     minHeight: sizing.touchTarget + spacing.lg,
     gap: spacing.lg,
   },
-  anatomyHeaderMark: {
-    width: 6,
-    height: 24,
-    borderRadius: 3,
-    backgroundColor: colors.accent,
-  },
-  anatomyHeaderMarkDesktop: {
-    width: 8,
-    height: 36,
-    borderRadius: 4,
+  anatomyHeaderLabel: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    maxWidth: '100%',
   },
   anatomyHeaderText: {
-    flex: 1,
+    flexShrink: 1,
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,
     fontSize: 20,
@@ -805,11 +792,8 @@ const styles = StyleSheet.create({
     minWidth: 80,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.md,
-    borderColor: colors.border,
-    borderWidth: 1,
+    backgroundColor: 'transparent',
   },
-  controlActive: { backgroundColor: colors.accent, borderColor: colors.accent },
   controlText: {
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,

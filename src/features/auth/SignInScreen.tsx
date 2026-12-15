@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 
 import { ApexBrand } from '../../components/ApexBrand';
 import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
@@ -154,7 +155,9 @@ export function SignInScreen() {
               }
               accessibilityState={{ disabled: busy || configurationMissing }}
               electricFlash
+              electricTone="inverse"
             >
+              <ChamferedFill tone="accent" />
               {busy ? (
                 <ThunderbellLoader compact label="Signing in" />
               ) : (
@@ -207,9 +210,6 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: spacing.xl,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   label: {
@@ -245,8 +245,7 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     minHeight: sizing.touchTarget,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.md,

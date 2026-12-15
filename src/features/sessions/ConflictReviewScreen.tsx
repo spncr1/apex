@@ -11,6 +11,7 @@ import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import {
   loadConflictReviews,
   resolveConflict,
@@ -32,6 +33,7 @@ function Version({
   const logged = snapshot.sets.filter((set) => set.actual_reps !== null);
   return (
     <View style={styles.version}>
+      <ElectricFrame cutoutColor={colors.surface} />
       <Text style={styles.versionTitle}>{title}</Text>
       <Text style={styles.meta}>
         {snapshot.session.status.replace('_', ' ')} ·{' '}
@@ -203,6 +205,7 @@ export function ConflictReviewScreen() {
               onPress={() => void choose(review, 'local')}
               accessibilityRole="button"
             >
+              <ChamferedFill tone="accent" />
               <Text style={styles.choiceText}>Keep this device</Text>
             </Pressable>
             <Pressable
@@ -211,6 +214,7 @@ export function ConflictReviewScreen() {
               onPress={() => void choose(review, 'remote')}
               accessibilityRole="button"
             >
+              <ChamferedFill tone="accent" />
               <Text style={styles.choiceText}>Keep synced</Text>
             </Pressable>
           </View>
@@ -281,10 +285,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   card: {
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
-    borderRadius: radii.sm,
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },
@@ -308,9 +309,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   version: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     padding: spacing.md,
     marginTop: spacing.md,
   },
@@ -336,8 +334,7 @@ const styles = StyleSheet.create({
   choice: {
     flex: 1,
     minHeight: sizing.touchTarget,
-    backgroundColor: colors.accent,
-    borderRadius: radii.md,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.sm,

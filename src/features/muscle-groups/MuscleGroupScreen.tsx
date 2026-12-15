@@ -25,6 +25,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ElectricAccentMark } from '../../components/ElectricAccentMark';
+import { ChamferedFill } from '../../components/ChamferedFill';
 
 import { AccountButton } from '../../components/AccountButton';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
@@ -98,9 +100,6 @@ export function MuscleGroupScreen({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSubdivision, setSelectedSubdivision] = useState<string | null>(
-    null,
-  );
-  const [hoveredSubdivision, setHoveredSubdivision] = useState<string | null>(
     null,
   );
   const [search, setSearch] = useState('');
@@ -754,7 +753,7 @@ export function MuscleGroupScreen({
   const visibleSubdivisions = data
     ? anatomyVisibleSubdivisions(data.group, data.subdivisions)
     : [];
-  const activeSubdivision = hoveredSubdivision ?? selectedSubdivision;
+  const activeSubdivision = selectedSubdivision;
   const activeRegion =
     activeSubdivision && data
       ? anatomyRegionName(
@@ -823,7 +822,7 @@ export function MuscleGroupScreen({
             ]}
           />
           <View style={styles.eyebrowRow}>
-            <View style={styles.mark} />
+            <ElectricAccentMark />
             <Text style={styles.eyebrow}>MUSCLE GROUP</Text>
           </View>
           <Text style={styles.title}>{data?.group.name ?? 'Muscle Group'}</Text>
@@ -840,7 +839,6 @@ export function MuscleGroupScreen({
               subdivisions={visibleSubdivisions}
               selectedSubdivisionId={selectedSubdivision}
               onSelectSubdivision={setSelectedSubdivision}
-              onHoverSubdivision={setHoveredSubdivision}
             />
             <View style={styles.notesCard}>
               <ElectricFrame variant="feature" />
@@ -899,6 +897,9 @@ export function MuscleGroupScreen({
                 }}
                 accessibilityRole="button"
               >
+                <ChamferedFill
+                  tone={!selectedSubdivision ? 'accent' : 'surface'}
+                />
                 <Text
                   style={[
                     styles.filterText,
@@ -920,6 +921,11 @@ export function MuscleGroupScreen({
                   }}
                   accessibilityRole="button"
                 >
+                  <ChamferedFill
+                    tone={
+                      selectedSubdivision === item.id ? 'accent' : 'surface'
+                    }
+                  />
                   <Text
                     style={[
                       styles.filterText,
@@ -961,6 +967,7 @@ export function MuscleGroupScreen({
                 accessibilityRole="button"
                 accessibilityLabel="Add exercise"
               >
+                <ChamferedFill tone="accent" />
                 <Plus size={17} color={colors.textOnAccent} />
                 <Text style={styles.addButtonText}>Add</Text>
               </Pressable>
@@ -976,6 +983,7 @@ export function MuscleGroupScreen({
             {exercises.length ? (
               exercises.map((exercise) => (
                 <View key={exercise.id} style={styles.exerciseRow}>
+                  <ElectricFrame />
                   <Pressable
                     style={styles.exerciseOpen}
                     onPress={() =>
@@ -1029,6 +1037,10 @@ export function MuscleGroupScreen({
       >
         <View style={styles.backdrop}>
           <View style={[styles.modalPanel, styles.exerciseModalPanel]}>
+            <ElectricFrame
+              variant="feature"
+              cutoutColor={colors.modalBackdrop}
+            />
             <View style={styles.modalHeading}>
               <Text style={styles.modalTitle}>
                 {editingExercise ? 'Edit Exercise' : 'Add Exercise'}
@@ -1077,6 +1089,11 @@ export function MuscleGroupScreen({
                         }}
                         accessibilityLabel={group.name}
                       >
+                        <ChamferedFill
+                          tone={
+                            exerciseGroupId === group.id ? 'accent' : 'surface'
+                          }
+                        />
                         <Text
                           style={[
                             styles.filterText,
@@ -1103,6 +1120,9 @@ export function MuscleGroupScreen({
                     ]}
                     onPress={() => setExerciseSubdivision(null)}
                   >
+                    <ChamferedFill
+                      tone={!exerciseSubdivision ? 'accent' : 'surface'}
+                    />
                     <Text
                       style={[
                         styles.filterText,
@@ -1121,6 +1141,11 @@ export function MuscleGroupScreen({
                       ]}
                       onPress={() => setExerciseSubdivision(item.id)}
                     >
+                      <ChamferedFill
+                        tone={
+                          exerciseSubdivision === item.id ? 'accent' : 'surface'
+                        }
+                      />
                       <Text
                         style={[
                           styles.filterText,
@@ -1161,6 +1186,11 @@ export function MuscleGroupScreen({
                       selected: secondaryGroupId === group.id,
                     }}
                   >
+                    <ChamferedFill
+                      tone={
+                        secondaryGroupId === group.id ? 'accent' : 'surface'
+                      }
+                    />
                     <Text
                       style={[
                         styles.filterText,
@@ -1197,6 +1227,7 @@ export function MuscleGroupScreen({
                         accessibilityRole="checkbox"
                         accessibilityState={{ checked: active }}
                       >
+                        <ChamferedFill tone={active ? 'accent' : 'surface'} />
                         <Text
                           style={[
                             styles.filterText,
@@ -1244,6 +1275,7 @@ export function MuscleGroupScreen({
                 }
                 accessibilityRole="button"
               >
+                <ChamferedFill tone="accent" />
                 {saving ? (
                   <ThunderbellLoader
                     compact
@@ -1271,6 +1303,10 @@ export function MuscleGroupScreen({
       >
         <View style={styles.backdrop}>
           <View style={styles.modalPanel}>
+            <ElectricFrame
+              variant="feature"
+              cutoutColor={colors.modalBackdrop}
+            />
             <View style={styles.modalHeading}>
               <Text style={styles.modalTitle}>Add Group Label</Text>
               <Pressable
@@ -1297,6 +1333,7 @@ export function MuscleGroupScreen({
               disabled={saving || !labelName.trim()}
               accessibilityRole="button"
             >
+              <ChamferedFill tone="accent" />
               {saving ? (
                 <ThunderbellLoader
                   compact
@@ -1353,12 +1390,6 @@ const styles = StyleSheet.create({
   },
   desktopHeaderArtwork: { width: 215, height: 185, top: -spacing.lg },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  mark: {
-    width: 5,
-    height: 20,
-    borderRadius: 3,
-    backgroundColor: colors.accent,
-  },
   eyebrow: {
     color: colors.textMuted,
     fontFamily: typography.family.semibold,
@@ -1384,11 +1415,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   notesCard: {
-    borderWidth: 1,
-    borderLeftWidth: 5,
-    borderLeftColor: colors.accent,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     marginBottom: spacing.xl,
@@ -1440,13 +1466,11 @@ const styles = StyleSheet.create({
   filter: {
     minHeight: sizing.touchTarget,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  filterActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  filterActive: {},
   filterText: {
     color: colors.textMuted,
     fontFamily: typography.family.semibold,
@@ -1465,8 +1489,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     minHeight: sizing.touchTarget,
-    backgroundColor: colors.accent,
-    borderRadius: radii.md,
+    backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
   },
   addButtonText: {
@@ -1492,9 +1515,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minHeight: 54,
     padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     backgroundColor: colors.surface,
     marginBottom: spacing.sm,
   },
@@ -1531,10 +1551,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.65)',
   },
   modalPanel: {
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.xl,
     paddingBottom: spacing.xxl,
@@ -1589,8 +1605,7 @@ const styles = StyleSheet.create({
     minHeight: 50,
     flexDirection: 'row',
     gap: spacing.sm,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.lg,

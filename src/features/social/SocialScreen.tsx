@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { ElectricFrame } from '../../components/ElectricFrame';
-import { colors, radii, spacing, typography } from '../../theme/tokens';
+import { colors, spacing, typography } from '../../theme/tokens';
 
 export function SocialScreen() {
   return (
@@ -25,9 +25,6 @@ export function SocialScreen() {
 const styles = StyleSheet.create({
   card: {
     minHeight: 250,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

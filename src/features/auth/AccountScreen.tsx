@@ -11,7 +11,7 @@ import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
 import { usePageArtwork } from '../artwork/useArtwork';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import { useAuth } from './AuthProvider';
 
@@ -79,6 +79,7 @@ export function AccountScreen() {
             accessibilityLabel="Sign out"
             accessibilityState={{ disabled: busy }}
           >
+            <ElectricFrame cutoutColor={colors.surface} />
             {busy ? (
               <ThunderbellLoader compact label="Signing out" />
             ) : (
@@ -142,9 +143,6 @@ const styles = StyleSheet.create({
   standaloneArtwork: { width: '100%', maxWidth: 360, height: 420 },
   desktopStandaloneArtwork: { maxWidth: 420, height: 500 },
   card: {
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.xl,
   },
@@ -168,9 +166,6 @@ const styles = StyleSheet.create({
   },
   signOutButton: {
     minHeight: sizing.touchTarget,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
     flexDirection: 'row',
     gap: spacing.sm,
     alignItems: 'center',

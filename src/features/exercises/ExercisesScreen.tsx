@@ -6,6 +6,7 @@ import { useCallback, useState } from 'react';
 import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { getCachedRead, saveCachedRead } from '../sessions/sessionStore';
@@ -191,6 +192,7 @@ export function ExercisesScreen() {
           accessibilityRole="button"
           accessibilityLabel="Add muscle group"
         >
+          <ChamferedFill tone="accent" />
           <Plus size={21} color={colors.textOnAccent} />
           <Text style={styles.addGroupText}>Add Group</Text>
         </Pressable>
@@ -247,6 +249,10 @@ export function ExercisesScreen() {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalPanel}>
+            <ElectricFrame
+              variant="feature"
+              cutoutColor={colors.modalBackdrop}
+            />
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Add Muscle Group</Text>
               <Pressable
@@ -278,6 +284,7 @@ export function ExercisesScreen() {
               accessibilityRole="button"
               accessibilityLabel="Save entry"
             >
+              <ChamferedFill tone="accent" />
               {saving ? (
                 <ThunderbellLoader
                   compact
@@ -343,8 +350,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     minHeight: sizing.touchTarget,
-    backgroundColor: colors.accent,
-    borderRadius: radii.md,
+    backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
   },
   addGroupText: {
@@ -374,9 +380,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     minWidth: 0,
     minHeight: 58,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.md,
     marginBottom: spacing.sm,
@@ -401,10 +404,6 @@ const styles = StyleSheet.create({
   },
   modalPanel: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.xl,
     paddingBottom: spacing.xxl,
   },
@@ -445,8 +444,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.accent,
-    borderRadius: radii.md,
+    backgroundColor: 'transparent',
   },
   saveText: {
     color: colors.textOnAccent,

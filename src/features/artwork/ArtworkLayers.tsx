@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { colors, radii } from '../../theme/tokens';
+import { colors } from '../../theme/tokens';
 import { cardArtworkFraming, type ArtworkEntry } from './artworkLibrary';
 import { ArtworkFilterImage } from './ArtworkFilterImage';
 import { useIronManArtworkSize } from './useIronManArtworkSize';
@@ -192,7 +192,6 @@ const styles = StyleSheet.create({
   card: {
     ...StyleSheet.absoluteFill,
     overflow: 'hidden',
-    borderRadius: radii.lg,
   },
   image: { width: '100%', height: '100%' },
   fade: { ...StyleSheet.absoluteFill },

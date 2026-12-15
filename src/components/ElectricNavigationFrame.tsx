@@ -39,7 +39,7 @@ export function ElectricNavigationFrame() {
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <ElectricFrame variant="navigation" active />
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: flash }]}>
-        <ElectricFrame variant="navigation" active />
+        <ElectricFrame variant="navigation" active maskCorners={false} />
       </Animated.View>
     </View>
   );

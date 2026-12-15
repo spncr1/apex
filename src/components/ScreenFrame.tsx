@@ -17,6 +17,7 @@ import { useDesktopLayout } from '../theme/useDesktopLayout';
 import { AccountButton } from './AccountButton';
 import { ApexBrand } from './ApexBrand';
 import { ElectricAtmosphere } from './ElectricAtmosphere';
+import { ElectricAccentMark } from './ElectricAccentMark';
 
 export function ScreenFrame({
   eyebrow,
@@ -71,7 +72,7 @@ export function ScreenFrame({
             />
           ) : null}
           <View style={styles.eyebrowRow}>
-            <View style={styles.eyebrowMark} />
+            <ElectricAccentMark />
             <Text style={styles.eyebrow}>{eyebrow}</Text>
           </View>
           <Text style={[styles.title, artwork && styles.titleWithArtwork]}>
@@ -119,12 +120,6 @@ const styles = StyleSheet.create({
   titleWithArtwork: { maxWidth: '72%' },
   subtitleWithArtwork: { maxWidth: '66%' },
   eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  eyebrowMark: {
-    width: 5,
-    height: 20,
-    borderRadius: 3,
-    backgroundColor: colors.accent,
-  },
   eyebrow: {
     color: colors.textMuted,
     fontFamily: typography.family.semibold,

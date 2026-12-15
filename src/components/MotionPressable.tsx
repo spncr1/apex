@@ -20,9 +20,13 @@ export function MotionPressable({
   onPressOut,
   disabled,
   electricFlash = false,
+  electricTone = 'default',
   children,
   ...props
-}: PressableProps & { electricFlash?: boolean }) {
+}: PressableProps & {
+  electricFlash?: boolean;
+  electricTone?: 'default' | 'inverse';
+}) {
   const [brightness] = useState(() => new Animated.Value(1));
   const [flash] = useState(() => new Animated.Value(0));
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -116,7 +120,7 @@ export function MotionPressable({
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, { opacity: flash }]}
         >
-          <ElectricFrame active />
+          <ElectricFrame active maskCorners={false} tone={electricTone} />
         </Animated.View>
       ) : null}
     </AnimatedPressable>

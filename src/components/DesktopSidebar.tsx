@@ -11,9 +11,10 @@ import {
 import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuth } from '../features/auth/AuthProvider';
-import { colors, radii, spacing, typography } from '../theme/tokens';
+import { colors, spacing, typography } from '../theme/tokens';
 import { ApexLogo } from './ApexLogo';
 import { ElectricFrame } from './ElectricFrame';
+import { ChamferedFill } from './ChamferedFill';
 
 const links = [
   { label: 'Home', path: '/', icon: House },
@@ -51,8 +52,13 @@ export function DesktopSidebar() {
               accessibilityState={{ selected }}
               accessibilityLabel={label}
               electricFlash
+              electricTone={selected ? 'inverse' : 'default'}
             >
-              <ElectricFrame active={selected} />
+              {selected ? (
+                <ChamferedFill tone="accent" />
+              ) : (
+                <ElectricFrame cutoutColor={colors.surface} />
+              )}
               <Icon
                 size={23}
                 color={selected ? colors.textOnAccent : colors.textPrimary}
@@ -75,7 +81,7 @@ export function DesktopSidebar() {
         accessibilityLabel="Open account"
         electricFlash
       >
-        <ElectricFrame />
+        <ElectricFrame cutoutColor={colors.surface} />
         <View style={styles.profileIcon}>
           <UserRound size={22} color={colors.textPrimary} />
         </View>
@@ -110,9 +116,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.sm,
   },
-  selected: { backgroundColor: colors.accent },
+  selected: { backgroundColor: 'transparent' },
   hovered: { backgroundColor: colors.surfaceElevated },
   linkText: {
     color: colors.textPrimary,
@@ -129,7 +134,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    borderRadius: radii.md,
   },
   profileSelected: { backgroundColor: colors.surfaceElevated },
   profileIcon: {

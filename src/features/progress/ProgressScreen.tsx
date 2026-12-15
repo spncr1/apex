@@ -19,6 +19,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { progressRecordAlternates } from '../artwork/artworkLibrary';
@@ -118,6 +119,7 @@ export function ProgressScreen() {
         }}
         accessibilityRole="button"
       >
+        <ElectricFrame maskCorners={false} />
         <Text style={styles.currentPeriodText}>
           {period === 'week' ? 'This week' : 'This month'}
         </Text>
@@ -198,7 +200,7 @@ export function ProgressScreen() {
         {(['week', 'month', 'all'] as const).map((item) => (
           <Pressable
             key={item}
-            style={[styles.filter, period === item && styles.filterActive]}
+            style={styles.filter}
             onPress={() => {
               setPeriod(item);
               setOffset(0);
@@ -207,6 +209,7 @@ export function ProgressScreen() {
             accessibilityRole="button"
             accessibilityState={{ selected: period === item }}
           >
+            <ChamferedFill tone={period === item ? 'accent' : 'surface'} />
             <Text
               style={[
                 styles.filterText,
@@ -232,6 +235,7 @@ export function ProgressScreen() {
           accessibilityRole="button"
           accessibilityLabel={'Previous ' + period}
         >
+          <ElectricFrame maskCorners={false} />
           <ChevronLeft color={colors.textPrimary} />
         </Pressable>
         <View style={styles.periodCenter}>
@@ -248,6 +252,7 @@ export function ProgressScreen() {
           accessibilityRole="button"
           accessibilityLabel={'Next ' + period}
         >
+          <ElectricFrame maskCorners={false} />
           <ChevronRight color={colors.textPrimary} />
         </Pressable>
       </View>
@@ -386,12 +391,10 @@ const styles = StyleSheet.create({
   filter: {
     minHeight: sizing.touchTarget,
     paddingHorizontal: spacing.lg,
-    borderRadius: radii.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  filterActive: { backgroundColor: colors.accent },
   filterText: {
     color: colors.textMuted,
     fontFamily: typography.family.semibold,
@@ -425,10 +428,7 @@ const styles = StyleSheet.create({
   currentPeriod: {
     minHeight: sizing.touchTarget,
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
+    backgroundColor: 'transparent',
     justifyContent: 'center',
   },
   currentPeriodText: {
@@ -438,9 +438,6 @@ const styles = StyleSheet.create({
   arrow: {
     width: sizing.touchTarget,
     height: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -465,9 +462,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '47%',
     minHeight: 136,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     gap: spacing.xs,
@@ -530,9 +524,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     padding: spacing.lg,
     backgroundColor: colors.surface,
     marginBottom: spacing.sm,

@@ -2,6 +2,7 @@ import { ThunderbellLoader } from '../../components/ThunderbellLoader';
 import { MotionReveal } from '../../components/MotionCollapse';
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { useState } from 'react';
 import {
   Modal,
@@ -44,7 +45,7 @@ export function PlanActionSheet({
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.panel}>
-          <ElectricFrame variant="feature" />
+          <ElectricFrame variant="feature" cutoutColor={colors.modalBackdrop} />
           <Text style={styles.title}>{plan.plan.name_snapshot}</Text>
           <Text style={styles.meta}>
             {formatNumericDate(plan.plan.planned_date)} · Dated workout
@@ -173,6 +174,7 @@ function ActionButton({
       disabled={disabled}
       accessibilityRole="button"
     >
+      <ChamferedFill tone={subtle ? 'surface' : 'elevated'} />
       <Text
         style={[
           styles.buttonText,
@@ -194,10 +196,6 @@ const styles = StyleSheet.create({
   },
   panel: {
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
     maxHeight: '85%',
   },
@@ -217,10 +215,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: sizing.touchTarget,
     justifyContent: 'center',
-    backgroundColor: colors.surfaceElevated,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radii.md,
+    backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
     marginBottom: spacing.sm,
   },
@@ -229,7 +224,7 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
   },
   dangerText: { color: colors.danger },
-  subtleButton: { backgroundColor: colors.surface },
+  subtleButton: {},
   subtleText: { color: colors.accent },
   disabled: { opacity: 0.5 },
   input: {

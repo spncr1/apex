@@ -36,6 +36,7 @@ import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { useAuth } from '../auth/AuthProvider';
@@ -92,6 +93,7 @@ export function HomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+  const [focusedDayKey, setFocusedDayKey] = useState<string | null>(null);
 
   const today = new Date();
   const todayKey = dateKey(today);
@@ -284,6 +286,7 @@ export function HomeScreen() {
 
         {status === 'offline' || result?.isCached ? (
           <View style={styles.notice}>
+            <ElectricFrame />
             <Text style={styles.noticeText}>
               Showing saved data. Pull to refresh when online.
             </Text>
@@ -291,6 +294,7 @@ export function HomeScreen() {
         ) : null}
         {result?.error ? (
           <View style={styles.notice}>
+            <ElectricFrame />
             <Text style={styles.noticeText}>{result.error}</Text>
           </View>
         ) : null}
@@ -303,6 +307,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Previous week"
             >
+              <ElectricFrame maskCorners={false} />
               <ChevronLeft size={25} color={colors.textPrimary} />
             </Pressable>
             <View style={styles.weekTitleBlock}>
@@ -315,6 +320,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Next week"
             >
+              <ElectricFrame maskCorners={false} />
               <ChevronRight size={25} color={colors.textPrimary} />
             </Pressable>
           </View>
@@ -349,9 +355,16 @@ export function HomeScreen() {
                     isToday && styles.dayCardToday,
                   ]}
                   onPress={() => setSelectedDay(day)}
+                  onFocus={() => setFocusedDayKey(key)}
+                  onBlur={() => setFocusedDayKey(null)}
                   accessibilityRole="button"
                   accessibilityLabel={`${formatDay(day)}, ${dayPlans.length} workouts`}
                 >
+                  {isToday ? (
+                    <ChamferedFill focused={focusedDayKey === key} />
+                  ) : (
+                    <ElectricFrame />
+                  )}
                   <Text
                     style={[styles.dayName, isToday && styles.dayTextToday]}
                   >
@@ -447,8 +460,12 @@ export function HomeScreen() {
                     : 'Open workout plan'
                 }
                 electricFlash
+                electricTone="inverse"
               >
-                <CalendarDays size={23} color={colors.textOnAccent} />
+                <ChamferedFill tone="accent" />
+                <View style={styles.primaryButtonIcon}>
+                  <CalendarDays size={23} color={colors.textOnAccent} />
+                </View>
                 <Text style={styles.primaryButtonText}>
                   {visiblePlans?.length === 1 &&
                   ['planned', 'in_progress'].includes(visiblePlans[0].status)
@@ -544,7 +561,7 @@ export function HomeScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Open ${item.name} session`}
               >
-                <ElectricFrame />
+                <ElectricFrame cutoutColor={colors.surface} />
                 <View
                   style={[
                     styles.recentStatus,
@@ -587,6 +604,10 @@ export function HomeScreen() {
       >
         <View style={styles.modalBackdrop}>
           <View style={styles.modalPanel}>
+            <ElectricFrame
+              variant="feature"
+              cutoutColor={colors.modalBackdrop}
+            />
             <View style={styles.modalHeading}>
               <Text style={styles.modalTitle}>
                 {selectedDay ? formatDay(selectedDay) : ''}
@@ -618,6 +639,7 @@ export function HomeScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={`Open ${plan.name_snapshot}`}
                   >
+                    <ElectricFrame cutoutColor={colors.surface} />
                     <Dumbbell size={20} color={colors.accent} />
                     <View style={styles.modalWorkoutText}>
                       <Text style={styles.modalWorkoutName}>
@@ -649,7 +671,7 @@ const styles = StyleSheet.create({
   content: {
     position: 'relative',
     paddingHorizontal: spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: spacing.xxl,
   },
   desktopContent: {
     width: '100%',
@@ -726,9 +748,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   notice: {
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
     marginBottom: spacing.md,
     backgroundColor: colors.surface,
@@ -746,9 +765,6 @@ const styles = StyleSheet.create({
   weekArrow: {
     width: sizing.touchTarget,
     height: sizing.touchTarget,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -771,15 +787,12 @@ const styles = StyleSheet.create({
   dayCard: {
     width: 48,
     minHeight: 96,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'space-around',
     paddingVertical: spacing.xs,
   },
-  dayCardToday: { backgroundColor: colors.accent, borderColor: colors.accent },
+  dayCardToday: { backgroundColor: colors.background, outlineWidth: 0 },
   dayName: {
     color: colors.textPrimary,
     fontFamily: typography.family.regular,
@@ -801,11 +814,6 @@ const styles = StyleSheet.create({
   },
   todayCard: {
     minHeight: 218,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderLeftWidth: 7,
-    borderLeftColor: colors.accent,
     backgroundColor: colors.surface,
     overflow: 'hidden',
     marginBottom: spacing.lg,
@@ -832,23 +840,23 @@ const styles = StyleSheet.create({
   todayDetailEmpty: { marginTop: spacing.xl },
   primaryButton: {
     minHeight: 56,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
-    flexDirection: 'row',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.md,
+  },
+  primaryButtonIcon: {
+    position: 'absolute',
+    left: spacing.lg,
+    alignSelf: 'center',
   },
   primaryButtonText: {
     color: colors.textOnAccent,
     fontFamily: typography.family.semibold,
     fontSize: 20,
+    textAlign: 'center',
   },
   goalCard: {
     position: 'relative',
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     marginBottom: spacing.lg,
@@ -902,9 +910,6 @@ const styles = StyleSheet.create({
   },
   recentCard: {
     position: 'relative',
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.lg,
   },
@@ -913,9 +918,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.md,
   },
   recentStatus: {
@@ -956,10 +958,6 @@ const styles = StyleSheet.create({
   },
   modalPanel: {
     maxHeight: '75%',
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     backgroundColor: colors.surface,
     padding: spacing.xl,
     paddingBottom: spacing.xxl,
@@ -986,9 +984,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },

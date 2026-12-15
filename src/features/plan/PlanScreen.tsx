@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 
 import { ScreenFrame } from '../../components/ScreenFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { CardArtwork } from '../artwork/ArtworkLayers';
@@ -301,17 +302,23 @@ export function PlanScreen() {
               <Text style={styles.sectionTitle}>Weekly Goal</Text>
             </View>
             <View style={styles.goalControls}>
-              <TextInput
-                value={goalDraft}
-                onChangeText={(value) =>
-                  setGoalDraft(value.replace(/[^1-9]/g, '').slice(0, 1))
-                }
-                keyboardType="number-pad"
-                maxLength={1}
-                style={styles.goalInput}
-                editable={!offline}
-                accessibilityLabel="Weekly workout goal"
-              />
+              <View style={styles.goalInputFrame}>
+                <ElectricFrame
+                  maskCorners={false}
+                  outlineColor={colors.accent}
+                />
+                <TextInput
+                  value={goalDraft}
+                  onChangeText={(value) =>
+                    setGoalDraft(value.replace(/[^1-9]/g, '').slice(0, 1))
+                  }
+                  keyboardType="number-pad"
+                  maxLength={1}
+                  style={styles.goalInput}
+                  editable={!offline}
+                  accessibilityLabel="Weekly workout goal"
+                />
+              </View>
               <Text style={styles.goalUnit}>completed workouts</Text>
               <Pressable
                 style={[
@@ -323,7 +330,9 @@ export function PlanScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Save weekly goal"
                 electricFlash
+                electricTone="inverse"
               >
+                <ChamferedFill tone="accent" />
                 {busy ? (
                   <ThunderbellLoader
                     compact
@@ -344,6 +353,7 @@ export function PlanScreen() {
               accessibilityLabel="Previous week"
               electricFlash
             >
+              <ElectricFrame maskCorners={false} />
               <ChevronLeft color={colors.textPrimary} />
             </Pressable>
             <Text style={styles.weekTitle}>{formatWeekRange(monday)}</Text>
@@ -354,6 +364,7 @@ export function PlanScreen() {
               accessibilityLabel="Next week"
               electricFlash
             >
+              <ElectricFrame maskCorners={false} />
               <ChevronRight color={colors.textPrimary} />
             </Pressable>
           </View>
@@ -538,6 +549,7 @@ export function PlanScreen() {
                           </View>
                           {desktop && detail.exercises.length > 0 && (
                             <View style={styles.desktopExercisePreview}>
+                              <ElectricFrame />
                               <Text style={styles.desktopPreviewTitle}>
                                 Planned exercises
                               </Text>
@@ -615,12 +627,9 @@ const styles = StyleSheet.create({
     position: 'relative',
     minHeight: 64,
     padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
   },
-  desktopDaySelected: { borderColor: colors.accent, borderLeftWidth: 5 },
+  desktopDaySelected: { backgroundColor: colors.surfaceElevated },
   desktopDayHovered: { backgroundColor: colors.surfaceElevated },
   desktopDayTitle: {
     color: colors.textPrimary,
@@ -628,9 +637,6 @@ const styles = StyleSheet.create({
     fontSize: typography.size.label,
   },
   desktopExercisePreview: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     marginBottom: spacing.lg,
@@ -666,11 +672,6 @@ const styles = StyleSheet.create({
   goalCard: {
     position: 'relative',
     overflow: 'hidden',
-    borderWidth: 1,
-    borderLeftWidth: 5,
-    borderLeftColor: colors.accent,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.lg,
     marginBottom: spacing.xl,
@@ -687,13 +688,14 @@ const styles = StyleSheet.create({
     fontSize: 19,
   },
   goalControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  goalInput: {
+  goalInputFrame: {
     width: 56,
     flexShrink: 0,
     height: sizing.touchTarget,
-    borderWidth: 2,
-    borderColor: colors.accent,
-    borderRadius: radii.sm,
+  },
+  goalInput: {
+    flex: 1,
+    padding: 0,
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,
     fontSize: typography.size.body,
@@ -711,8 +713,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    backgroundColor: colors.accent,
-    borderRadius: radii.md,
+    backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
   },
   smallButtonText: {
@@ -760,9 +761,6 @@ const styles = StyleSheet.create({
   arrow: {
     width: sizing.touchTarget,
     height: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -800,9 +798,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     marginBottom: spacing.sm,
   },

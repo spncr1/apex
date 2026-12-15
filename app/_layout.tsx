@@ -2,7 +2,7 @@ import { ThunderbellLoader } from '../src/components/ThunderbellLoader';
 import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,6 +10,19 @@ import { DesktopSidebar } from '../src/components/DesktopSidebar';
 import { AuthProvider, useAuth } from '../src/features/auth/AuthProvider';
 import { useDesktopLayout } from '../src/theme/useDesktopLayout';
 import { colors } from '../src/theme/tokens';
+
+const navigationTheme = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: colors.accent,
+    background: colors.background,
+    card: colors.background,
+    text: colors.textPrimary,
+    border: colors.border,
+    notification: colors.accent,
+  },
+};
 
 function AppRoutes() {
   const { status } = useAuth();
@@ -57,9 +70,11 @@ export default function RootLayout() {
   if (!fontsLoaded) return <ThunderbellLoader fullScreen />;
 
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <ThemeProvider value={navigationTheme}>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

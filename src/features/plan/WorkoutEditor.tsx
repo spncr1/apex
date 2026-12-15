@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 
 import type { ExerciseRow } from '../../types/database';
@@ -224,6 +225,7 @@ export function WorkoutEditor({
               accessibilityRole="button"
               accessibilityLabel="Add exercise"
             >
+              <ChamferedFill tone="accent" />
               <Plus size={18} color={colors.textOnAccent} />
               <Text style={styles.addText}>Add</Text>
             </Pressable>
@@ -345,6 +347,7 @@ export function WorkoutEditor({
             accessibilityRole="button"
             accessibilityLabel="Save workout"
           >
+            <ChamferedFill tone="accent" />
             {saving ? (
               <ThunderbellLoader
                 compact
@@ -365,6 +368,10 @@ export function WorkoutEditor({
         >
           <View style={styles.backdrop}>
             <View style={styles.picker}>
+              <ElectricFrame
+                variant="feature"
+                cutoutColor={colors.modalBackdrop}
+              />
               <View style={styles.exerciseHeading}>
                 <Text style={styles.sectionTitle}>Choose exercise</Text>
                 <Pressable
@@ -477,18 +484,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     minHeight: sizing.touchTarget,
-    backgroundColor: colors.accent,
+    backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
   },
   addText: {
     color: colors.textOnAccent,
     fontFamily: typography.family.semibold,
   },
   exerciseCard: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     backgroundColor: colors.surface,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -557,8 +560,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     flexDirection: 'row',
     gap: spacing.sm,
-    borderRadius: radii.md,
-    backgroundColor: colors.accent,
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.md,
@@ -577,10 +579,6 @@ const styles = StyleSheet.create({
   picker: {
     height: '75%',
     backgroundColor: colors.background,
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     padding: spacing.lg,
   },
   pickerRow: {
