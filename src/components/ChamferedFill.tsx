@@ -4,6 +4,8 @@ import Svg, { Path } from 'react-native-svg';
 
 import { colors } from '../theme/tokens';
 
+export const chamferedForeground = { position: 'relative', zIndex: 1 } as const;
+
 export function ChamferedFill({
   cut = 9,
   focused = false,

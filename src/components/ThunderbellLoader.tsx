@@ -54,7 +54,12 @@ export function ThunderbellLoader({
   const markWidth = (logoSize * 180) / 150;
   return (
     <View
-      style={[styles.container, fullScreen && styles.fullScreen, style]}
+      style={[
+        styles.container,
+        compact && styles.foreground,
+        fullScreen && styles.fullScreen,
+        style,
+      ]}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
     >
@@ -77,6 +82,7 @@ export function ThunderbellLoader({
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center' },
+  foreground: { position: 'relative', zIndex: 1 },
   fullScreen: { flex: 1, backgroundColor: colors.background },
   label: {
     marginTop: 8,

@@ -36,7 +36,10 @@ import { usePageArtwork } from '../artwork/useArtwork';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
-import { ChamferedFill } from '../../components/ChamferedFill';
+import {
+  ChamferedFill,
+  chamferedForeground,
+} from '../../components/ChamferedFill';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { useAuth } from '../auth/AuthProvider';
@@ -389,11 +392,13 @@ export function HomeScreen() {
                     <Dumbbell
                       size={20}
                       color={isToday ? colors.textOnAccent : colors.accent}
+                      style={isToday ? chamferedForeground : undefined}
                     />
                   ) : (
                     <Circle
                       size={17}
                       color={isToday ? colors.textOnAccent : colors.textMuted}
+                      style={isToday ? chamferedForeground : undefined}
                     />
                   )}
                 </Pressable>
@@ -811,6 +816,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.success,
     alignItems: 'center',
     justifyContent: 'center',
+    zIndex: 1,
   },
   todayCard: {
     minHeight: 218,
@@ -848,6 +854,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: spacing.lg,
     alignSelf: 'center',
+    zIndex: 1,
   },
   primaryButtonText: {
     color: colors.textOnAccent,

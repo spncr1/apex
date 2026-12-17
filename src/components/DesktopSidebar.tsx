@@ -14,7 +14,7 @@ import { useAuth } from '../features/auth/AuthProvider';
 import { colors, spacing, typography } from '../theme/tokens';
 import { ApexLogo } from './ApexLogo';
 import { ElectricFrame } from './ElectricFrame';
-import { ChamferedFill } from './ChamferedFill';
+import { ChamferedFill, chamferedForeground } from './ChamferedFill';
 
 const links = [
   { label: 'Home', path: '/', icon: House },
@@ -62,6 +62,7 @@ export function DesktopSidebar() {
               <Icon
                 size={23}
                 color={selected ? colors.textOnAccent : colors.textPrimary}
+                style={selected ? chamferedForeground : undefined}
               />
               <Text style={[styles.linkText, selected && styles.selectedText]}>
                 {label}

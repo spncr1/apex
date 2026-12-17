@@ -163,7 +163,11 @@ export function SignInScreen() {
             >
               <ChamferedFill tone="accent" />
               {busy ? (
-                <ThunderbellLoader compact label="Signing in" />
+                <ThunderbellLoader
+                  compact
+                  color={colors.textOnAccent}
+                  label="Signing in"
+                />
               ) : (
                 <Text style={styles.submitText}>
                   {creatingAccount ? 'Create account' : 'Sign in'}

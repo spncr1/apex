@@ -25,7 +25,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ElectricAccentMark } from '../../components/ElectricAccentMark';
-import { ChamferedFill } from '../../components/ChamferedFill';
+import {
+  ChamferedFill,
+  chamferedForeground,
+} from '../../components/ChamferedFill';
 import { ChamferedSurface } from '../../components/ChamferedSurface';
 import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 
@@ -973,7 +976,11 @@ export function MuscleGroupScreen({
                 accessibilityLabel="Add exercise"
               >
                 <ChamferedFill tone="accent" />
-                <Plus size={17} color={colors.textOnAccent} />
+                <Plus
+                  size={17}
+                  color={colors.textOnAccent}
+                  style={chamferedForeground}
+                />
                 <Text style={styles.addButtonText}>Add</Text>
               </Pressable>
             </View>

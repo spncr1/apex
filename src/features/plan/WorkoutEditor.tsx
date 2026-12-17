@@ -222,7 +222,11 @@ export function WorkoutEditor({
               accessibilityLabel="Add exercise"
             >
               <ChamferedFill tone="accent" />
-              <Plus size={18} color={colors.textOnAccent} />
+              <Plus
+                size={18}
+                color={colors.textOnAccent}
+                style={styles.addIcon}
+              />
               <Text style={styles.addText}>Add</Text>
             </Pressable>
           </View>
@@ -484,6 +488,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     paddingHorizontal: spacing.md,
   },
+  addIcon: { position: 'relative', zIndex: 1 },
   addText: {
     color: colors.textOnAccent,
     fontFamily: typography.family.semibold,

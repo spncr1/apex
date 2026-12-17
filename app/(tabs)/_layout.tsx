@@ -114,8 +114,9 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   tabButton: { borderRadius: 0 },
-  icon: { transform: [{ translateY: spacing.sm }] },
+  icon: { zIndex: 1, transform: [{ translateY: spacing.sm }] },
   label: {
+    zIndex: 1,
     fontFamily: typography.family.semibold,
     fontSize: 11,
     marginBottom: spacing.xs,

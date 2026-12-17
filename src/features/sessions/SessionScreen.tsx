@@ -25,7 +25,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
-import { ChamferedFill } from '../../components/ChamferedFill';
+import {
+  ChamferedFill,
+  chamferedForeground,
+} from '../../components/ChamferedFill';
 import { ChamferedSurface } from '../../components/ChamferedSurface';
 import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -782,7 +785,10 @@ export function SessionScreen() {
                   accessibilityRole="button"
                 >
                   <ChamferedFill tone="accent" />
-                  <Play color={colors.textOnAccent} />
+                  <Play
+                    color={colors.textOnAccent}
+                    style={chamferedForeground}
+                  />
                   <Text style={styles.primaryText}>Start</Text>
                 </Pressable>
               ) : snapshot?.session.status === 'in_progress' &&
@@ -801,9 +807,15 @@ export function SessionScreen() {
                 >
                   <ChamferedFill tone="accent" />
                   {running ? (
-                    <Pause color={colors.textOnAccent} />
+                    <Pause
+                      color={colors.textOnAccent}
+                      style={chamferedForeground}
+                    />
                   ) : (
-                    <Play color={colors.textOnAccent} />
+                    <Play
+                      color={colors.textOnAccent}
+                      style={chamferedForeground}
+                    />
                   )}
                   <Text style={styles.primaryText}>
                     {running ? 'Pause' : 'Resume'}
@@ -1121,7 +1133,11 @@ export function SessionScreen() {
                     label="Saving session"
                   />
                 ) : (
-                  <CheckCircle2 color={colors.textOnAccent} size={27} />
+                  <CheckCircle2
+                    color={colors.textOnAccent}
+                    size={27}
+                    style={chamferedForeground}
+                  />
                 )}
                 <Text style={styles.finishText}>
                   {savingEdits

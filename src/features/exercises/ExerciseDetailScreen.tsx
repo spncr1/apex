@@ -22,7 +22,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ElectricAccentMark } from '../../components/ElectricAccentMark';
-import { ChamferedFill } from '../../components/ChamferedFill';
+import {
+  ChamferedFill,
+  chamferedForeground,
+} from '../../components/ChamferedFill';
 import { ChamferedSurface } from '../../components/ChamferedSurface';
 import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 
@@ -432,7 +435,11 @@ export function ExerciseDetailScreen({
                           label="Saving notes"
                         />
                       ) : (
-                        <Save color={colors.textOnAccent} size={18} />
+                        <Save
+                          color={colors.textOnAccent}
+                          size={18}
+                          style={chamferedForeground}
+                        />
                       )}
                       <Text style={styles.saveText}>
                         {saving ? 'Saving…' : 'Save'}
