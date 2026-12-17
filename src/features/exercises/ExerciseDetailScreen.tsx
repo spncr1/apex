@@ -17,12 +17,14 @@ import {
   X,
 } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ElectricAccentMark } from '../../components/ElectricAccentMark';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 
 import { AccountButton } from '../../components/AccountButton';
 import { ApexBrand } from '../../components/ApexBrand';
@@ -31,7 +33,7 @@ import {
   saveExerciseNotes,
   type ExerciseDetailLoad,
 } from '../../services/exerciseDetailRepository';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type { LoggedSetRow } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
@@ -59,15 +61,21 @@ function SetTable({ sets }: { sets: LoggedSetRow[] }) {
       {sets.map((set) => (
         <View key={set.id} style={styles.tableRow}>
           <View style={styles.setColumn}>
-            <Text style={styles.setBadge}>{set.set_number}</Text>
+            <View style={styles.setBadgeFrame}>
+              <ChamferedSurface fill={colors.accent} stroke="none" />
+              <Text style={styles.setBadge}>{set.set_number}</Text>
+            </View>
           </View>
           <View style={[styles.cell, styles.repsColumn]}>
+            <ChamferedSurface />
             <Text style={styles.cellText}>{set.actual_reps ?? '-'}</Text>
           </View>
           <View style={[styles.cell, styles.weightColumn]}>
+            <ChamferedSurface />
             <Text style={styles.cellText}>{set.actual_weight_kg ?? '-'}</Text>
           </View>
           <View style={[styles.cell, styles.notesColumn]}>
+            <ChamferedSurface />
             <Text style={styles.noteText} numberOfLines={2}>
               {set.notes || (set.set_type === 'warm_up' ? 'Warm-up' : '-')}
             </Text>
@@ -225,6 +233,7 @@ export function ExerciseDetailScreen({
               <MotionCollapse visible={versions === item.session.id}>
                 {item.previousVersions.map((version) => (
                   <View key={version.id} style={styles.version}>
+                    <ChamferedSurface />
                     <Text style={styles.versionTitle}>
                       Version {version.revision} ·{' '}
                       {displayDate(version.saved_at)}
@@ -274,6 +283,7 @@ export function ExerciseDetailScreen({
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
+            <ChamferedSurface />
             <ArrowLeft color={colors.textPrimary} />
           </Pressable>
           <ApexBrand />
@@ -322,6 +332,7 @@ export function ExerciseDetailScreen({
                 }
                 accessibilityRole="button"
               >
+                <ChamferedSurface />
                 <Dumbbell color={colors.accent} size={20} />
                 <Text style={styles.groupText}>{detail.group.name}</Text>
                 <ChevronRight color={colors.textPrimary} size={20} />
@@ -383,12 +394,13 @@ export function ExerciseDetailScreen({
               </View>
               {editing ? (
                 <>
-                  <TextInput
+                  <ChamferedTextInput
                     value={notes}
                     onChangeText={setNotes}
                     multiline
                     maxLength={2000}
                     style={styles.notesInput}
+                    frameStyle={styles.notesInputFrame}
                     placeholder="Add exercise setup and technique notes"
                     placeholderTextColor={colors.textMuted}
                     accessibilityLabel="Exercise notes"
@@ -402,6 +414,7 @@ export function ExerciseDetailScreen({
                       style={styles.smallButton}
                       accessibilityRole="button"
                     >
+                      <ChamferedSurface />
                       <X color={colors.textPrimary} size={18} />
                       <Text style={styles.smallText}>Cancel</Text>
                     </Pressable>
@@ -515,9 +528,6 @@ const styles = StyleSheet.create({
     zIndex: 1,
     width: sizing.touchTarget,
     height: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -550,9 +560,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
     paddingHorizontal: spacing.md,
     minHeight: sizing.touchTarget,
     marginTop: spacing.lg,
@@ -617,16 +624,12 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     marginTop: spacing.md,
   },
+  notesInputFrame: { marginTop: spacing.md },
   notesInput: {
     color: colors.textPrimary,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radii.md,
     padding: spacing.md,
     minHeight: 80,
     textAlignVertical: 'top',
-    marginTop: spacing.md,
     fontFamily: typography.family.regular,
   },
   noteActions: {
@@ -638,9 +641,6 @@ const styles = StyleSheet.create({
   smallButton: {
     minHeight: sizing.touchTarget,
     paddingHorizontal: spacing.md,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
@@ -705,19 +705,14 @@ const styles = StyleSheet.create({
   repsColumn: { width: 50 },
   weightColumn: { width: 80 },
   notesColumn: { flex: 1 },
+  setBadgeFrame: { position: 'relative', zIndex: 0 },
   setBadge: {
     color: colors.textOnAccent,
-    backgroundColor: colors.accent,
-    borderRadius: radii.sm,
-    overflow: 'hidden',
     textAlign: 'center',
     paddingVertical: spacing.xs,
     fontFamily: typography.family.semibold,
   },
   cell: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     minHeight: 35,
     justifyContent: 'center',
     alignItems: 'center',
@@ -752,9 +747,6 @@ const styles = StyleSheet.create({
   version: {
     marginTop: spacing.md,
     padding: spacing.sm,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radii.sm,
   },
   versionTitle: {
     color: colors.textMuted,

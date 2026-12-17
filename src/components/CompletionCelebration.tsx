@@ -1,5 +1,5 @@
 import { CheckCircle2 } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, StyleSheet, Text } from 'react-native';
 
 import { motion } from '../theme/motion';
@@ -15,34 +15,41 @@ export function CompletionCelebration({
 }) {
   const [opacity] = useState(() => new Animated.Value(0));
   const [scale] = useState(() => new Animated.Value(0.8));
+  const onDoneRef = useRef(onDone);
 
   useEffect(() => {
-    const sequence = Animated.sequence([
-      Animated.parallel([
+    onDoneRef.current = onDone;
+  }, [onDone]);
+
+  useEffect(() => {
+    const animation = Animated.parallel([
+      Animated.sequence([
         Animated.timing(opacity, {
           toValue: 1,
           duration: 220,
           useNativeDriver: true,
         }),
-        Animated.spring(scale, {
-          toValue: 1,
-          friction: 5,
-          tension: 70,
+        Animated.delay(motion.celebrationMs - 570),
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: 350,
           useNativeDriver: true,
         }),
       ]),
-      Animated.delay(motion.celebrationMs - 570),
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: 350,
+      Animated.spring(scale, {
+        toValue: 1,
+        friction: 5,
+        tension: 70,
         useNativeDriver: true,
       }),
     ]);
-    sequence.start(({ finished }) => {
-      if (finished) onDone();
-    });
-    return () => sequence.stop();
-  }, [onDone, opacity, scale]);
+    animation.start();
+    const timeout = setTimeout(() => onDoneRef.current(), motion.celebrationMs);
+    return () => {
+      clearTimeout(timeout);
+      animation.stop();
+    };
+  }, [opacity, scale]);
 
   return (
     <Animated.View
@@ -52,11 +59,11 @@ export function CompletionCelebration({
       accessibilityLabel={partial ? 'Workout logged' : 'Workout complete'}
     >
       <Animated.View style={[styles.content, { transform: [{ scale }] }]}>
-        <ThunderbellLoader label="Workout completion" />
         <CheckCircle2 color={colors.accent} size={50} />
         <Text style={styles.title}>
           {partial ? 'WORKOUT LOGGED' : 'WORKOUT COMPLETE'}
         </Text>
+        <ThunderbellLoader label="Workout completion" size={104} />
       </Animated.View>
     </Animated.View>
   );

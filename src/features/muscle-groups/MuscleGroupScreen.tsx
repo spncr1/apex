@@ -2,7 +2,7 @@ import { ThunderbellLoader } from '../../components/ThunderbellLoader';
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { useFocusEffect, useRouter } from 'expo-router';
 import {
-  ChevronLeft,
+  ArrowLeft,
   ChevronRight,
   Dumbbell,
   Pencil,
@@ -19,7 +19,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -27,6 +26,8 @@ import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ElectricAccentMark } from '../../components/ElectricAccentMark';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 
 import { AccountButton } from '../../components/AccountButton';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
@@ -38,7 +39,7 @@ import {
   saveCachedRead,
 } from '../sessions/sessionStore';
 import { supabase } from '../../services/supabase';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type {
   ExerciseRow,
@@ -785,7 +786,9 @@ export function MuscleGroupScreen({
           desktop && styles.desktopContent,
         ]}
       >
-        <ElectricAtmosphere />
+        <View pointerEvents="none" style={styles.headerLightningOffset}>
+          <ElectricAtmosphere />
+        </View>
         <AccountButton style={styles.accountButton} />
         <Pressable
           style={styles.back}
@@ -797,8 +800,8 @@ export function MuscleGroupScreen({
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <ChevronLeft color={colors.textPrimary} />
-          <Text style={styles.backText}>Back</Text>
+          <ChamferedSurface />
+          <ArrowLeft color={colors.textPrimary} />
         </Pressable>
         <View
           style={[
@@ -845,11 +848,13 @@ export function MuscleGroupScreen({
               <Text style={styles.sectionTitle}>Muscle Group Notes</Text>
               {editingNotes ? (
                 <>
-                  <TextInput
+                  <ChamferedTextInput
                     multiline
                     value={notesDraft}
                     onChangeText={setNotesDraft}
                     style={styles.notesInput}
+                    frameStyle={styles.notesInputFrame}
+                    fill={colors.background}
                     placeholder="Add notes for this muscle group"
                     placeholderTextColor={colors.textMuted}
                     accessibilityLabel="Muscle group notes"
@@ -972,12 +977,13 @@ export function MuscleGroupScreen({
                 <Text style={styles.addButtonText}>Add</Text>
               </Pressable>
             </View>
-            <TextInput
+            <ChamferedTextInput
               value={search}
               onChangeText={setSearch}
               placeholder="Search exercises"
               placeholderTextColor={colors.textMuted}
               style={styles.searchInput}
+              frameStyle={styles.searchInputFrame}
               accessibilityLabel="Search exercises"
             />
             {exercises.length ? (
@@ -1024,7 +1030,10 @@ export function MuscleGroupScreen({
                 </View>
               ))
             ) : (
-              <Text style={styles.empty}>No exercises in this view.</Text>
+              <View style={styles.empty}>
+                <ChamferedSurface />
+                <Text style={styles.emptyText}>No exercises in this view.</Text>
+              </View>
             )}
           </>
         ) : null}
@@ -1059,10 +1068,12 @@ export function MuscleGroupScreen({
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
-              <TextInput
+              <ChamferedTextInput
                 value={exerciseName}
                 onChangeText={setExerciseName}
                 style={styles.notesInput}
+                frameStyle={styles.notesInputFrame}
+                fill={colors.background}
                 placeholder="Exercise name"
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel="Exercise name"
@@ -1318,10 +1329,12 @@ export function MuscleGroupScreen({
                 <X color={colors.textPrimary} />
               </Pressable>
             </View>
-            <TextInput
+            <ChamferedTextInput
               value={labelName}
               onChangeText={setLabelName}
               style={styles.notesInput}
+              frameStyle={styles.notesInputFrame}
+              fill={colors.background}
               placeholder="Label name"
               placeholderTextColor={colors.textMuted}
               accessibilityLabel="Group label name"
@@ -1367,18 +1380,21 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xxl,
     paddingBottom: spacing.xxl,
   },
+  headerLightningOffset: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 540,
+    transform: [{ translateX: spacing.xxl * 3 }],
+  },
   accountButton: { top: spacing.lg, right: spacing.lg },
   back: {
-    flexDirection: 'row',
+    width: sizing.touchTarget,
+    height: sizing.touchTarget,
     alignItems: 'center',
-    gap: spacing.xs,
-    minHeight: sizing.touchTarget,
+    justifyContent: 'center',
     marginBottom: spacing.lg,
-  },
-  backText: {
-    color: colors.textPrimary,
-    fontFamily: typography.family.semibold,
-    fontSize: typography.size.body,
   },
   heroHeading: { position: 'relative', minHeight: 145 },
   headerArtwork: {
@@ -1434,17 +1450,13 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.regular,
     fontSize: typography.size.label,
   },
+  notesInputFrame: { marginTop: spacing.md },
   notesInput: {
     color: colors.textPrimary,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.background,
     padding: spacing.md,
     minHeight: 52,
-    marginTop: spacing.md,
   },
   saveNotes: {
     flexDirection: 'row',
@@ -1497,17 +1509,13 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: typography.size.label,
   },
+  searchInputFrame: { marginBottom: spacing.lg },
   searchInput: {
     color: colors.textPrimary,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
     minHeight: 50,
     paddingHorizontal: spacing.md,
-    marginBottom: spacing.lg,
   },
   exerciseRow: {
     flexDirection: 'row',
@@ -1538,12 +1546,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   empty: {
+    padding: spacing.lg,
+  },
+  emptyText: {
     color: colors.textMuted,
     fontFamily: typography.family.regular,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
   },
   backdrop: {
     flex: 1,

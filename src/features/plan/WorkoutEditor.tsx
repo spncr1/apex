@@ -2,21 +2,15 @@ import { ThunderbellLoader } from '../../components/ThunderbellLoader';
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { Check, Plus, Trash2, X } from 'lucide-react-native';
 import { useState } from 'react';
-import {
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 
 import type { ExerciseRow } from '../../types/database';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import type {
   ExerciseTargetInput,
   SetTargetInput,
@@ -200,19 +194,21 @@ export function WorkoutEditor({
         >
           <ElectricAtmosphere />
           <Text style={styles.label}>Workout name</Text>
-          <TextInput
+          <ChamferedTextInput
             value={name}
             onChangeText={setName}
             style={styles.input}
+            frameStyle={styles.inputFrame}
             placeholder="e.g. Push"
             placeholderTextColor={colors.textMuted}
             accessibilityLabel="Workout name"
           />
           <Text style={styles.label}>Goal label (optional)</Text>
-          <TextInput
+          <ChamferedTextInput
             value={goal}
             onChangeText={setGoal}
             style={styles.input}
+            frameStyle={styles.inputFrame}
             placeholder="e.g. Hypertrophy"
             placeholderTextColor={colors.textMuted}
             accessibilityLabel="Goal label"
@@ -273,22 +269,26 @@ export function WorkoutEditor({
               {exercise.sets.map((set, index) => (
                 <View key={index} style={styles.setRow}>
                   <Text style={styles.setNumber}>{index + 1}</Text>
-                  <TextInput
+                  <ChamferedTextInput
                     value={set.reps}
                     onChangeText={(value) =>
                       changeSet(exercise.exercise_id, index, { reps: value })
                     }
                     style={styles.numberInput}
+                    frameStyle={styles.numberInputFrame}
+                    fill="none"
                     keyboardType="number-pad"
                     accessibilityLabel={`${exercise.name} set ${index + 1} target reps`}
                   />
                   <Text style={styles.unit}>reps</Text>
-                  <TextInput
+                  <ChamferedTextInput
                     value={set.weight}
                     onChangeText={(value) =>
                       changeSet(exercise.exercise_id, index, { weight: value })
                     }
                     style={styles.numberInput}
+                    frameStyle={styles.numberInputFrame}
+                    fill="none"
                     keyboardType="decimal-pad"
                     accessibilityLabel={`${exercise.name} set ${index + 1} target weight in kilograms`}
                   />
@@ -383,10 +383,11 @@ export function WorkoutEditor({
                   <X color={colors.textPrimary} />
                 </Pressable>
               </View>
-              <TextInput
+              <ChamferedTextInput
                 value={search}
                 onChangeText={setSearch}
                 style={styles.input}
+                frameStyle={styles.inputFrame}
                 placeholder="Search exercises"
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel="Search exercises"
@@ -449,17 +450,13 @@ const styles = StyleSheet.create({
     fontSize: typography.size.label,
     marginBottom: spacing.sm,
   },
+  inputFrame: { marginBottom: spacing.lg },
   input: {
     minHeight: 48,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
     color: colors.textPrimary,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
     paddingHorizontal: spacing.md,
-    marginBottom: spacing.lg,
   },
   hint: {
     color: colors.textMuted,
@@ -529,12 +526,10 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     minWidth: 18,
   },
+  numberInputFrame: { width: 44, height: sizing.touchTarget },
   numberInput: {
     width: 44,
     height: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
     color: colors.textPrimary,
     textAlign: 'center',
     fontFamily: typography.family.regular,

@@ -17,12 +17,14 @@ export function ThunderbellLoader({
   label = 'Loading',
   style,
   color = colors.accent,
+  size,
 }: {
   compact?: boolean;
   fullScreen?: boolean;
   label?: string;
   style?: StyleProp<ViewStyle>;
   color?: string;
+  size?: number;
 }) {
   const [flash] = useState(() => new Animated.Value(0));
 
@@ -48,15 +50,15 @@ export function ThunderbellLoader({
     };
   }, [flash]);
 
-  const size = compact ? 26 : 72;
-  const markWidth = (size * 180) / 150;
+  const logoSize = size ?? (compact ? 26 : 72);
+  const markWidth = (logoSize * 180) / 150;
   return (
     <View
       style={[styles.container, fullScreen && styles.fullScreen, style]}
       accessibilityRole="progressbar"
       accessibilityLabel={label}
     >
-      <View style={{ width: markWidth, height: size }}>
+      <View style={{ width: markWidth, height: logoSize }}>
         <Animated.View
           style={{
             opacity: flash.interpolate({
@@ -65,7 +67,7 @@ export function ThunderbellLoader({
             }),
           }}
         >
-          <ApexLogo height={size} markOnly color={color} />
+          <ApexLogo height={logoSize} markOnly color={color} />
         </Animated.View>
       </View>
       {fullScreen ? <Text style={styles.label}>{label}</Text> : null}

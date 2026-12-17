@@ -12,13 +12,14 @@ import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
 import {
   loadConflictReviews,
   resolveConflict,
   restoreConflictCopy,
   type ConflictReview,
 } from '../../services/conflictRepository';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import type { SessionSnapshot } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
 import { formatNumericDate, formatNumericDateTime } from '../home/dates';
@@ -169,9 +170,10 @@ export function ConflictReviewScreen() {
           router.canGoBack() ? router.back() : router.replace('/(tabs)/plan')
         }
         accessibilityRole="button"
+        accessibilityLabel="Go back"
       >
-        <ArrowLeft color={colors.accent} size={20} />
-        <Text style={styles.backText}>Back</Text>
+        <ChamferedSurface />
+        <ArrowLeft color={colors.textPrimary} />
       </Pressable>
       {message ? <Text style={styles.message}>{message}</Text> : null}
       {offline ? (
@@ -258,6 +260,7 @@ export function ConflictReviewScreen() {
                   onPress={() => void restore(review)}
                   accessibilityRole="button"
                 >
+                  <ChamferedSurface stroke={colors.accent} />
                   <Text style={styles.restoreText}>Restore this copy</Text>
                 </Pressable>
               </>
@@ -271,14 +274,13 @@ export function ConflictReviewScreen() {
 
 const styles = StyleSheet.create({
   back: {
-    minHeight: sizing.touchTarget,
-    flexDirection: 'row',
+    width: sizing.touchTarget,
+    height: sizing.touchTarget,
     alignItems: 'center',
-    gap: spacing.sm,
+    justifyContent: 'center',
     alignSelf: 'flex-start',
     marginBottom: spacing.lg,
   },
-  backText: { color: colors.accent, fontFamily: typography.family.semibold },
   message: {
     color: colors.warning,
     fontFamily: typography.family.regular,
@@ -347,9 +349,6 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   restore: {
     minHeight: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.accent,
-    borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: spacing.md,

@@ -20,13 +20,14 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ArtworkFilterImage } from '../artwork/ArtworkFilterImage';
 import { usePageArtwork } from '../artwork/useArtwork';
@@ -39,7 +40,7 @@ import {
   persistWorkoutSession,
   type SessionLoad,
 } from '../../services/sessionRepository';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type { ExerciseRow, SessionSnapshot } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
@@ -655,6 +656,7 @@ export function SessionScreen() {
             accessibilityRole="button"
             accessibilityLabel="Go back"
           >
+            <ChamferedSurface />
             <ArrowLeft color={colors.textPrimary} />
           </Pressable>
           <ApexBrand />
@@ -833,7 +835,7 @@ export function SessionScreen() {
                 <View style={styles.commentsCard}>
                   <ElectricFrame variant="feature" />
                   <Text style={styles.sectionTitle}>Workout Comments</Text>
-                  <TextInput
+                  <ChamferedTextInput
                     multiline
                     maxLength={500}
                     value={comments}
@@ -847,6 +849,8 @@ export function SessionScreen() {
                     placeholder="Add notes for this workout..."
                     placeholderTextColor={colors.textMuted}
                     style={styles.commentsInput}
+                    frameStyle={styles.commentsInputFrame}
+                    fill="none"
                     accessibilityLabel="Workout comments"
                   />
                   <Text style={styles.count}>{comments.length} / 500</Text>
@@ -861,6 +865,7 @@ export function SessionScreen() {
                       accessibilityRole="button"
                       accessibilityLabel="Add exercise to session"
                     >
+                      <ChamferedSurface />
                       <Plus size={18} color={colors.accent} />
                       <Text style={styles.exerciseActionText}>
                         Add exercise
@@ -908,6 +913,7 @@ export function SessionScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={`Replace ${exercise.name_snapshot}`}
                         >
+                          <ChamferedSurface />
                           <Text style={styles.exerciseActionText}>
                             Replace exercise
                           </Text>
@@ -921,6 +927,7 @@ export function SessionScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={`Remove ${exercise.name_snapshot} from session`}
                         >
+                          <ChamferedSurface />
                           <Text style={styles.exerciseRemoveText}>
                             Remove from session
                           </Text>
@@ -965,15 +972,18 @@ export function SessionScreen() {
                         return (
                           <View key={set.id} style={styles.setBlock}>
                             <View style={styles.setRow}>
-                              <Text style={styles.setBadge}>
-                                {set.set_number}
-                              </Text>
-                              <TextInput
-                                style={[
-                                  styles.input,
-                                  styles.numberInput,
-                                  styles.repsInput,
-                                ]}
+                              <View style={styles.setBadgeFrame}>
+                                <ChamferedSurface
+                                  fill={colors.accent}
+                                  stroke="none"
+                                />
+                                <Text style={styles.setBadge}>
+                                  {set.set_number}
+                                </Text>
+                              </View>
+                              <ChamferedTextInput
+                                frameStyle={styles.repsInput}
+                                style={[styles.input, styles.numberInput]}
                                 value={draft.reps}
                                 onChangeText={(value) =>
                                   change({ reps: value })
@@ -982,12 +992,9 @@ export function SessionScreen() {
                                 keyboardType="number-pad"
                                 accessibilityLabel={`Set ${set.set_number} reps`}
                               />
-                              <TextInput
-                                style={[
-                                  styles.input,
-                                  styles.numberInput,
-                                  styles.weightInput,
-                                ]}
+                              <ChamferedTextInput
+                                frameStyle={styles.weightInput}
+                                style={[styles.input, styles.numberInput]}
                                 value={draft.weight}
                                 onChangeText={(value) =>
                                   change({ weight: value })
@@ -996,8 +1003,9 @@ export function SessionScreen() {
                                 keyboardType="decimal-pad"
                                 accessibilityLabel={`Set ${set.set_number} weight in kilograms`}
                               />
-                              <TextInput
-                                style={[styles.input, styles.notesInput]}
+                              <ChamferedTextInput
+                                frameStyle={styles.notesInput}
+                                style={styles.input}
                                 value={draft.notes}
                                 onChangeText={(value) =>
                                   change({ notes: value })
@@ -1032,6 +1040,7 @@ export function SessionScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Add Set"
                           >
+                            <ChamferedSurface stroke={colors.accent} />
                             <Plus color={colors.accent} size={20} />
                             <Text style={styles.addText}>Add Set</Text>
                           </Pressable>
@@ -1051,6 +1060,7 @@ export function SessionScreen() {
                             accessibilityRole="button"
                             accessibilityLabel="Remove last set"
                           >
+                            <ChamferedSurface stroke={colors.danger} />
                             <Minus color={colors.danger} size={20} />
                             <Text style={styles.removeText}>Remove Set</Text>
                           </Pressable>
@@ -1152,10 +1162,12 @@ export function SessionScreen() {
                 <X color={colors.textPrimary} />
               </Pressable>
             </View>
-            <TextInput
+            <ChamferedTextInput
               value={exerciseSearch}
               onChangeText={setExerciseSearch}
               style={styles.pickerSearch}
+              frameStyle={styles.pickerSearchFrame}
+              fill="none"
               placeholder="Search your exercises"
               placeholderTextColor={colors.textMuted}
               accessibilityLabel="Search exercises"
@@ -1219,9 +1231,6 @@ const styles = StyleSheet.create({
     height: sizing.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radii.md,
   },
   loader: { marginTop: spacing.xxl },
   completedHeading: {
@@ -1318,11 +1327,8 @@ const styles = StyleSheet.create({
     fontFamily: typography.family.semibold,
     fontSize: 20,
   },
+  commentsInputFrame: { marginTop: spacing.md },
   commentsInput: {
-    marginTop: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     color: colors.textPrimary,
     minHeight: 76,
     textAlignVertical: 'top',
@@ -1350,9 +1356,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     paddingHorizontal: spacing.sm,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   exerciseActionText: {
     color: colors.accent,
@@ -1384,14 +1387,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  pickerSearchFrame: { marginVertical: spacing.md },
   pickerSearch: {
     minHeight: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
     color: colors.textPrimary,
     paddingHorizontal: spacing.md,
-    marginVertical: spacing.md,
   },
   pickerHint: {
     color: colors.textMuted,
@@ -1466,24 +1466,21 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     width: '100%',
   },
-  setBadge: {
+  setBadgeFrame: {
+    position: 'relative',
+    zIndex: 0,
     width: 40,
     flexShrink: 0,
-    overflow: 'hidden',
+  },
+  setBadge: {
     textAlign: 'center',
-    backgroundColor: colors.accent,
     color: colors.textOnAccent,
-    borderRadius: radii.sm,
     fontFamily: typography.family.semibold,
     paddingVertical: spacing.sm,
   },
   input: {
     minHeight: sizing.touchTarget,
     minWidth: 0,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surface,
     color: colors.textPrimary,
     fontFamily: typography.family.regular,
     paddingHorizontal: spacing.sm,
@@ -1501,9 +1498,6 @@ const styles = StyleSheet.create({
   },
   addButton: {
     minHeight: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.accent,
-    borderRadius: radii.md,
     paddingHorizontal: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1512,9 +1506,6 @@ const styles = StyleSheet.create({
   addText: { color: colors.accent, fontFamily: typography.family.semibold },
   removeButton: {
     minHeight: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    borderRadius: radii.md,
     paddingHorizontal: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',

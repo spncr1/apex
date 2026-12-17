@@ -1,6 +1,6 @@
 import { ThunderbellLoader } from '../../components/ThunderbellLoader';
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
-import { ChevronLeft, LogOut } from 'lucide-react-native';
+import { ArrowLeft, LogOut } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApexBrand } from '../../components/ApexBrand';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
 import { CutoutArtwork } from '../artwork/ArtworkLayers';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { colors, sizing, spacing, typography } from '../../theme/tokens';
@@ -49,8 +50,8 @@ export function AccountScreen() {
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <ChevronLeft size={23} color={colors.textPrimary} />
-          <Text style={styles.backText}>Back</Text>
+          <ChamferedSurface />
+          <ArrowLeft color={colors.textPrimary} />
         </Pressable>
         <ApexBrand />
 
@@ -123,15 +124,10 @@ const styles = StyleSheet.create({
     top: spacing.lg,
     left: spacing.xl,
     zIndex: 1,
-    minHeight: sizing.touchTarget,
-    flexDirection: 'row',
+    width: sizing.touchTarget,
+    height: sizing.touchTarget,
     alignItems: 'center',
-    gap: spacing.xs,
-  },
-  backText: {
-    color: colors.textPrimary,
-    fontFamily: typography.family.semibold,
-    fontSize: typography.size.body,
+    justifyContent: 'center',
   },
   standaloneArea: {
     flex: 1,

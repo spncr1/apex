@@ -7,16 +7,16 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ElectricAtmosphere } from '../../components/ElectricAtmosphere';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 
 import { ApexBrand } from '../../components/ApexBrand';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useAuth } from './AuthProvider';
 
 type FormMode = 'sign_in' | 'sign_up';
@@ -96,8 +96,10 @@ export function SignInScreen() {
           <View style={styles.card}>
             <ElectricFrame variant="feature" />
             <Text style={styles.label}>Email</Text>
-            <TextInput
+            <ChamferedTextInput
               style={styles.input}
+              frameStyle={styles.inputFrame}
+              fill={colors.surfaceElevated}
               value={email}
               onChangeText={setEmail}
               placeholder="you@example.com"
@@ -112,8 +114,10 @@ export function SignInScreen() {
             />
 
             <Text style={styles.label}>Password</Text>
-            <TextInput
+            <ChamferedTextInput
               style={styles.input}
+              frameStyle={styles.inputFrame}
+              fill={colors.surfaceElevated}
               value={password}
               onChangeText={setPassword}
               placeholder="Enter password"
@@ -218,18 +222,14 @@ const styles = StyleSheet.create({
     fontSize: typography.size.label,
     marginBottom: spacing.sm,
   },
+  inputFrame: { marginBottom: spacing.xl },
   input: {
     minHeight: sizing.touchTarget,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceElevated,
     color: colors.textPrimary,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
-    marginBottom: spacing.xl,
   },
   error: {
     color: colors.danger,

@@ -8,10 +8,12 @@ import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { getCachedRead, saveCachedRead } from '../sessions/sessionStore';
 import { supabase } from '../../services/supabase';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type { ExerciseRow, MuscleGroupRow } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
@@ -169,7 +171,12 @@ export function ExercisesScreen() {
     >
       <View style={styles.searchActions}>
         <View style={styles.searchBox}>
-          <Search size={21} color={colors.textMuted} />
+          <ChamferedSurface fill={colors.surface} />
+          <Search
+            size={21}
+            color={colors.textMuted}
+            style={styles.searchIcon}
+          />
           <TextInput
             value={search}
             onChangeText={setSearch}
@@ -193,7 +200,11 @@ export function ExercisesScreen() {
           accessibilityLabel="Add muscle group"
         >
           <ChamferedFill tone="accent" />
-          <Plus size={21} color={colors.textOnAccent} />
+          <Plus
+            size={21}
+            color={colors.textOnAccent}
+            style={styles.searchIcon}
+          />
           <Text style={styles.addGroupText}>Add Group</Text>
         </Pressable>
       </View>
@@ -203,9 +214,12 @@ export function ExercisesScreen() {
       {error ? <Text style={styles.notice}>{error}</Text> : null}
       {loading && !catalog ? <ThunderbellLoader /> : null}
       {!loading && !groups.length ? (
-        <Text style={styles.empty}>
-          {query ? 'No matching muscle groups.' : 'No muscle groups yet.'}
-        </Text>
+        <View style={styles.empty}>
+          <ChamferedSurface />
+          <Text style={styles.emptyText}>
+            {query ? 'No matching muscle groups.' : 'No muscle groups yet.'}
+          </Text>
+        </View>
       ) : null}
       <View style={desktop && styles.desktopGroupGrid}>
         {groups.map((group) => {
@@ -264,12 +278,14 @@ export function ExercisesScreen() {
                 <X color={colors.textPrimary} />
               </Pressable>
             </View>
-            <TextInput
+            <ChamferedTextInput
               value={name}
               onChangeText={setName}
               placeholder="Group name"
               placeholderTextColor={colors.textMuted}
               style={styles.nameInput}
+              frameStyle={styles.nameInputFrame}
+              fill={colors.background}
               accessibilityLabel="Group name"
               autoFocus
             />
@@ -324,19 +340,19 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   searchBox: {
+    position: 'relative',
+    zIndex: 0,
     flex: 1,
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: 48,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    backgroundColor: colors.surface,
     paddingHorizontal: spacing.md,
   },
   searchInput: {
+    position: 'relative',
+    zIndex: 1,
     flex: 1,
     minWidth: 0,
     color: colors.textPrimary,
@@ -344,6 +360,7 @@ const styles = StyleSheet.create({
     fontSize: typography.size.body,
     paddingVertical: spacing.sm,
   },
+  searchIcon: { position: 'relative', zIndex: 1 },
   addGroupButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -365,14 +382,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   empty: {
+    padding: spacing.xxl,
+  },
+  emptyText: {
     color: colors.textMuted,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
     textAlign: 'center',
-    padding: spacing.xxl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.lg,
   },
   groupCard: {
     flexDirection: 'row',
@@ -426,17 +442,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  nameInputFrame: { marginBottom: spacing.lg },
   nameInput: {
     color: colors.textPrimary,
-    backgroundColor: colors.background,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radii.md,
     minHeight: 50,
     paddingHorizontal: spacing.md,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
-    marginBottom: spacing.lg,
   },
   saveButton: {
     minHeight: 50,

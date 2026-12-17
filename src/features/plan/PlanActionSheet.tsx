@@ -3,18 +3,12 @@ import { MotionReveal } from '../../components/MotionCollapse';
 import { MotionPressable as Pressable } from '../../components/MotionPressable';
 import { ElectricFrame } from '../../components/ElectricFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
+import { ChamferedTextInput } from '../../components/ChamferedTextInput';
 import { useState } from 'react';
-import {
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { PlanDetail } from '../../services/planningRepository';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import type { PlannedWorkoutRow } from '../../types/database';
 import { formatNumericDate, parseNumericDate } from '../home/dates';
 
@@ -97,8 +91,10 @@ export function PlanActionSheet({
                   <Text style={styles.meta}>
                     Destination date (DD/MM/YYYY). Occupied dates are allowed.
                   </Text>
-                  <TextInput
+                  <ChamferedTextInput
                     style={styles.input}
+                    frameStyle={styles.inputFrame}
+                    fill={colors.background}
                     value={date}
                     onChangeText={setDate}
                     maxLength={10}
@@ -227,15 +223,11 @@ const styles = StyleSheet.create({
   subtleButton: {},
   subtleText: { color: colors.accent },
   disabled: { opacity: 0.5 },
+  inputFrame: { marginBottom: spacing.md },
   input: {
     minHeight: sizing.touchTarget,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.background,
     color: colors.textPrimary,
-    borderRadius: radii.md,
     paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
   },
   footer: { marginTop: spacing.md },
   error: {

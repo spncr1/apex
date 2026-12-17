@@ -21,6 +21,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { progressRecordAlternates } from '../artwork/artworkLibrary';
 import { CardArtwork } from '../artwork/ArtworkLayers';
@@ -30,7 +31,7 @@ import {
   type ProgressLoad,
   type ProgressPeriod,
 } from '../../services/progressRepository';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import { useAuth } from '../auth/AuthProvider';
 import { dateKey, formatSessionDate } from '../home/dates';
@@ -309,11 +310,14 @@ export function ProgressScreen() {
           {visibleBests.length ? (
             visibleBests.map(renderBest)
           ) : (
-            <Text style={styles.empty}>
-              {period === 'all'
-                ? 'No best lifts logged yet.'
-                : 'No new weight records in this period.'}
-            </Text>
+            <View style={styles.empty}>
+              <ChamferedSurface />
+              <Text style={styles.emptyText}>
+                {period === 'all'
+                  ? 'No best lifts logged yet.'
+                  : 'No new weight records in this period.'}
+              </Text>
+            </View>
           )}
           <MotionCollapse visible={showAllBests}>
             {data?.bests
@@ -349,9 +353,12 @@ export function ProgressScreen() {
           {visibleSessions.length ? (
             visibleSessions.map(renderSession)
           ) : (
-            <Text style={styles.empty}>
-              No finished sessions in this period.
-            </Text>
+            <View style={styles.empty}>
+              <ChamferedSurface />
+              <Text style={styles.emptyText}>
+                No finished sessions in this period.
+              </Text>
+            </View>
           )}
           <MotionCollapse visible={showAllSessions}>
             {data?.recent.slice(4).map(renderSession)}
@@ -467,6 +474,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   value: {
+    marginTop: spacing.sm,
     color: colors.textPrimary,
     fontFamily: typography.family.semibold,
     fontSize: 25,
@@ -545,12 +553,11 @@ const styles = StyleSheet.create({
     fontSize: typography.size.label,
   },
   empty: {
+    padding: spacing.lg,
+  },
+  emptyText: {
     color: colors.textMuted,
     fontFamily: typography.family.regular,
     fontSize: typography.size.body,
-    padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
   },
 });

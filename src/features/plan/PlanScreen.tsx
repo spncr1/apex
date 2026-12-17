@@ -23,6 +23,7 @@ import {
 import { ScreenFrame } from '../../components/ScreenFrame';
 import { ChamferedFill } from '../../components/ChamferedFill';
 import { ElectricFrame } from '../../components/ElectricFrame';
+import { ChamferedSurface } from '../../components/ChamferedSurface';
 import { usePageArtwork } from '../artwork/useArtwork';
 import { CardArtwork } from '../artwork/ArtworkLayers';
 import {
@@ -36,7 +37,7 @@ import {
   type PlanDetail,
   type PlanningLoadResult,
 } from '../../services/planningRepository';
-import { colors, radii, sizing, spacing, typography } from '../../theme/tokens';
+import { colors, sizing, spacing, typography } from '../../theme/tokens';
 import { useDesktopLayout } from '../../theme/useDesktopLayout';
 import type { PlannedWorkoutRow } from '../../types/database';
 import { useAuth } from '../auth/AuthProvider';
@@ -567,7 +568,12 @@ export function PlanScreen() {
                         </View>
                       ))
                     ) : (
-                      <Text style={styles.empty}>No workout scheduled</Text>
+                      <View style={styles.empty}>
+                        <ChamferedSurface />
+                        <Text style={styles.emptyText}>
+                          No workout scheduled
+                        </Text>
+                      </View>
                     )}
                   </View>
                 );
@@ -803,13 +809,12 @@ const styles = StyleSheet.create({
   },
   workoutText: { flex: 1 },
   empty: {
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  emptyText: {
     color: colors.textMuted,
     fontFamily: typography.family.regular,
     fontSize: typography.size.label,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    marginBottom: spacing.sm,
   },
 });
