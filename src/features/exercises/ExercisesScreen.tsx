@@ -200,11 +200,9 @@ export function ExercisesScreen() {
           accessibilityLabel="Add muscle group"
         >
           <ChamferedFill tone="accent" />
-          <Plus
-            size={21}
-            color={colors.textOnAccent}
-            style={styles.searchIcon}
-          />
+          <View style={styles.searchIcon}>
+            <Plus size={21} color={colors.textOnAccent} />
+          </View>
           <Text style={styles.addGroupText}>Add Group</Text>
         </Pressable>
       </View>

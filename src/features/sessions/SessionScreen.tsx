@@ -785,10 +785,9 @@ export function SessionScreen() {
                   accessibilityRole="button"
                 >
                   <ChamferedFill tone="accent" />
-                  <Play
-                    color={colors.textOnAccent}
-                    style={chamferedForeground}
-                  />
+                  <View style={chamferedForeground}>
+                    <Play color={colors.textOnAccent} />
+                  </View>
                   <Text style={styles.primaryText}>Start</Text>
                 </Pressable>
               ) : snapshot?.session.status === 'in_progress' &&
@@ -806,17 +805,13 @@ export function SessionScreen() {
                   accessibilityRole="button"
                 >
                   <ChamferedFill tone="accent" />
-                  {running ? (
-                    <Pause
-                      color={colors.textOnAccent}
-                      style={chamferedForeground}
-                    />
-                  ) : (
-                    <Play
-                      color={colors.textOnAccent}
-                      style={chamferedForeground}
-                    />
-                  )}
+                  <View style={chamferedForeground}>
+                    {running ? (
+                      <Pause color={colors.textOnAccent} />
+                    ) : (
+                      <Play color={colors.textOnAccent} />
+                    )}
+                  </View>
                   <Text style={styles.primaryText}>
                     {running ? 'Pause' : 'Resume'}
                   </Text>
@@ -1133,11 +1128,9 @@ export function SessionScreen() {
                     label="Saving session"
                   />
                 ) : (
-                  <CheckCircle2
-                    color={colors.textOnAccent}
-                    size={27}
-                    style={chamferedForeground}
-                  />
+                  <View style={chamferedForeground}>
+                    <CheckCircle2 color={colors.textOnAccent} size={27} />
+                  </View>
                 )}
                 <Text style={styles.finishText}>
                   {savingEdits

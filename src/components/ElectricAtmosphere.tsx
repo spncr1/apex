@@ -1,12 +1,17 @@
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors } from '../theme/tokens';
+import { colors, sizing, spacing } from '../theme/tokens';
+import { useDesktopLayout } from '../theme/useDesktopLayout';
 
 /** Sparse lightning behind the heading and first card. */
 export function ElectricAtmosphere() {
+  const desktop = useDesktopLayout();
   return (
-    <View pointerEvents="none" style={styles.atmosphere}>
+    <View
+      pointerEvents="none"
+      style={[styles.atmosphere, !desktop && styles.mobileAtmosphere]}
+    >
       <Svg
         width="100%"
         height="100%"
@@ -40,4 +45,5 @@ const styles = StyleSheet.create({
     height: 540,
     overflow: 'hidden',
   },
+  mobileAtmosphere: { top: sizing.touchTarget + spacing.sm + spacing.xs },
 });

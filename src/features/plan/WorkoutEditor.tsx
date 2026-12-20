@@ -222,11 +222,9 @@ export function WorkoutEditor({
               accessibilityLabel="Add exercise"
             >
               <ChamferedFill tone="accent" />
-              <Plus
-                size={18}
-                color={colors.textOnAccent}
-                style={styles.addIcon}
-              />
+              <View style={styles.addIcon}>
+                <Plus size={18} color={colors.textOnAccent} />
+              </View>
               <Text style={styles.addText}>Add</Text>
             </Pressable>
           </View>

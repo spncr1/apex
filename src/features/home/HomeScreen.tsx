@@ -389,17 +389,19 @@ export function HomeScreen() {
                       />
                     </View>
                   ) : hasPlanned ? (
-                    <Dumbbell
-                      size={20}
-                      color={isToday ? colors.textOnAccent : colors.accent}
-                      style={isToday ? chamferedForeground : undefined}
-                    />
+                    <View style={isToday ? chamferedForeground : undefined}>
+                      <Dumbbell
+                        size={20}
+                        color={isToday ? colors.textOnAccent : colors.accent}
+                      />
+                    </View>
                   ) : (
-                    <Circle
-                      size={17}
-                      color={isToday ? colors.textOnAccent : colors.textMuted}
-                      style={isToday ? chamferedForeground : undefined}
-                    />
+                    <View style={isToday ? chamferedForeground : undefined}>
+                      <Circle
+                        size={17}
+                        color={isToday ? colors.textOnAccent : colors.textMuted}
+                      />
+                    </View>
                   )}
                 </Pressable>
               );

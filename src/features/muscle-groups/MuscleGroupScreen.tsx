@@ -976,11 +976,9 @@ export function MuscleGroupScreen({
                 accessibilityLabel="Add exercise"
               >
                 <ChamferedFill tone="accent" />
-                <Plus
-                  size={17}
-                  color={colors.textOnAccent}
-                  style={chamferedForeground}
-                />
+                <View style={chamferedForeground}>
+                  <Plus size={17} color={colors.textOnAccent} />
+                </View>
                 <Text style={styles.addButtonText}>Add</Text>
               </Pressable>
             </View>

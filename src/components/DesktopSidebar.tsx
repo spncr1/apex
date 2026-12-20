@@ -59,11 +59,12 @@ export function DesktopSidebar() {
               ) : (
                 <ElectricFrame cutoutColor={colors.surface} />
               )}
-              <Icon
-                size={23}
-                color={selected ? colors.textOnAccent : colors.textPrimary}
-                style={selected ? chamferedForeground : undefined}
-              />
+              <View style={selected ? chamferedForeground : undefined}>
+                <Icon
+                  size={23}
+                  color={selected ? colors.textOnAccent : colors.textPrimary}
+                />
+              </View>
               <Text style={[styles.linkText, selected && styles.selectedText]}>
                 {label}
               </Text>

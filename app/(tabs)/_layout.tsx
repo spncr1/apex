@@ -6,7 +6,7 @@ import {
   House,
   UsersRound,
 } from 'lucide-react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { PlatformPressable } from 'expo-router/build/react-navigation/elements';
 
 import { ChamferedFill } from '../../src/components/ChamferedFill';
@@ -43,7 +43,7 @@ export default function TabLayout() {
               }
             >
               {selected ? <ChamferedFill /> : null}
-              {props.children}
+              <View style={styles.tabForeground}>{props.children}</View>
             </PlatformPressable>
           );
         },
@@ -114,6 +114,13 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   tabButton: { borderRadius: 0 },
+  tabForeground: {
+    position: 'relative',
+    zIndex: 1,
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   icon: { zIndex: 1, transform: [{ translateY: spacing.sm }] },
   label: {
     zIndex: 1,

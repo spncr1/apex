@@ -435,11 +435,9 @@ export function ExerciseDetailScreen({
                           label="Saving notes"
                         />
                       ) : (
-                        <Save
-                          color={colors.textOnAccent}
-                          size={18}
-                          style={chamferedForeground}
-                        />
+                        <View style={chamferedForeground}>
+                          <Save color={colors.textOnAccent} size={18} />
+                        </View>
                       )}
                       <Text style={styles.saveText}>
                         {saving ? 'Saving…' : 'Save'}
